@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32">
+  <!-- Avrohan's mark: a dashed descent path ending just above the curve of a planet's edge.
+       Colours match the bg, ink and accent variables in src/style.css (a file icon cannot read CSS variables).
+       No double hyphens in this comment: XML forbids them, and the icon would fail to load. -->
+  <rect width="32" height="32" rx="6" fill="#0d0b0a" />
+  <path d="M2.5 29 Q16 19 29.5 29" fill="none" stroke="#e2875c" stroke-width="2.4" stroke-linecap="round" />
+  <path d="M5 4 C13 5 17 10 16.5 17" fill="none" stroke="#ece4da" stroke-width="1.8" stroke-linecap="round" stroke-dasharray="2.4 2.6" />
+  <circle cx="16.5" cy="20.4" r="2.3" fill="#e2875c" />
+</svg>

@@ -1,0 +1,272 @@
+:root {
+  color-scheme: dark;
+  --bg: #0d0b0a;
+  --ink: #ece4da;
+  /* Muted and accent text keep 4.5:1 or more on the panels (85 % backing) over the brightest sky. */
+  --muted: #a89d91;
+  --accent: #e2875c;
+  font-family: ui-monospace, "Cascadia Mono", Consolas, monospace;
+}
+* { box-sizing: border-box; }
+/* The page scrolls only when the panels don't fit (a short window, or zoomed to 200 %). */
+html, body { margin: 0; min-height: 100%; background: var(--bg); color: var(--ink); overflow-x: hidden; }
+#scene { position: fixed; inset: 0; width: 100%; height: 100%; display: block; }
+#scene[hidden] { display: none; }
+/* Shown only when there is no WebGL: in the middle of the empty view, under the panels. */
+#no-webgl {
+  position: fixed; top: 50%; left: 50%; transform: translate(-50%, -50%); width: min(34rem, 90vw); margin: 0;
+  padding: 1rem 1.25rem; color: var(--ink); background: rgb(13 11 10 / 0.85); border-radius: 2px; text-align: center;
+}
+#no-webgl[hidden], #views[hidden] { display: none; }
+/* One grid over the 3D view holds every panel, so they never overlap whatever their height:
+   the nav bar on top, the timeline and footer at the bottom. The middle column stays empty:
+   that is where the vehicle is framed. The readout runs down the left while the camera
+   switch and the story stack on the right, so the panels need only the taller side's
+   height. At least the window's height, and taller (the page scrolls) when the panels need
+   more, so nothing is cut off. */
+#hud {
+  position: relative; min-height: 100vh; min-height: 100dvh; display: grid; gap: 1rem; padding: 0 1rem;
+  grid-template-columns: minmax(0, auto) 1fr minmax(0, auto);
+  grid-template-rows: auto auto 1fr auto auto;
+  grid-template-areas: "nav nav nav" "readout . views" "readout . story" "timeline timeline timeline" "footer footer footer";
+  pointer-events: none;
+}
+#hud > * { pointer-events: auto; }
+#readout {
+  grid-area: readout; align-self: start; min-width: 0; font-size: 0.8rem; line-height: 1.6; color: var(--muted);
+  /* Backing so the text stays readable over the bright low-altitude sky. */
+  padding: 0.75rem 1rem; background: rgb(13 11 10 / 0.85); border-radius: 2px;
+}
+/* Logo: a dashed descent path ending just above a planet's edge (our own mark; public/avrohan.svg is the same). */
+.mark-ground { fill: none; stroke: var(--accent); stroke-width: 2.4; stroke-linecap: round; }
+.mark-path { fill: none; stroke: var(--ink); stroke-width: 1.8; stroke-linecap: round; stroke-dasharray: 2.4 2.6; }
+.mark-lander { fill: var(--accent); }
+/* Main nav: the logo on the left, the landing switch on the right, across the top. */
+#main-nav {
+  grid-area: nav; margin: 0 -1rem; padding: 0.55rem 1rem;
+  display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 0.5rem 1.5rem;
+  background: rgb(13 11 10 / 0.88); border-bottom: 1px solid rgb(154 143 132 / 0.25);
+}
+#brand { display: flex; align-items: center; flex-wrap: wrap; gap: 0.2rem 0.5rem; line-height: 1.2; }
+.nav-label { margin-right: 0.35rem; color: var(--muted); font-size: 0.75rem; }
+.brand-mark { width: 1.75rem; height: 1.75rem; flex: none; }
+.wordmark { color: var(--ink); font-size: 1rem; font-weight: 600; letter-spacing: 0.06em; }
+.gloss { color: var(--muted); font-size: 0.75rem; }
+
+/* Loader: dims the 3D view while a landing's terrain loads. It sits under the panels and
+   lets clicks through, so the timeline and switches stay usable. */
+#loader {
+  position: fixed; inset: 0; display: grid; place-items: center; pointer-events: none;
+  background: rgb(13 11 10 / 0.72);
+  /* Fades in only after a quarter second, so a quick load never flashes it. */
+  animation: loader-in 0.2s 0.25s both;
+}
+#loader[hidden] { display: none; }
+@keyframes loader-in { from { opacity: 0; } }
+.loader-card { display: grid; justify-items: center; gap: 0.75rem; }
+.loader-mark { width: 4.5rem; height: 4.5rem; overflow: visible; }
+#loader-text { margin: 0; color: var(--ink); font-size: 0.85rem; }
+/* The lander drifts down towards the ground and fades, over and over. */
+#loader .mark-lander { animation: descend 1.6s ease-in infinite; }
+@keyframes descend {
+  from { transform: translateY(-9px); opacity: 0; }
+  30% { opacity: 1; }
+  to { transform: translateY(0); opacity: 1; }
+}
+@media (prefers-reduced-motion: reduce) {
+  #loader .mark-lander { animation: none; }
+}
+
+summary { cursor: pointer; }
+summary:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
+#credits { margin-top: 0.75rem; font-size: 0.75rem; }
+/* The readout as a card: folded when the page opens to one line naming the landing; a
+   click (or Enter) opens the readout, the mission note and the sources. */
+#readout:has(#info:not([open])) { padding: 0.55rem 0.9rem; }
+#info > summary { list-style: none; }
+#info > summary::-webkit-details-marker { display: none; }
+#info > summary::before { content: "▸"; margin-right: 0.5rem; color: var(--accent); }
+#info[open] > summary::before { content: "▾"; }
+#info-title { color: var(--ink); font-weight: 600; }
+#info-site { margin-left: 0.6rem; color: var(--muted); }
+.info-hint { display: block; line-height: 1.3; margin-top: 0.15rem; padding-left: 1.1rem; color: var(--accent); font-size: 0.72rem; }
+#info[open] .info-hint { display: none; }
+.info-body { margin-top: 0.6rem; }
+/* What the mission is: folded by default, one line until opened. */
+#about { margin-bottom: 0.6rem; color: var(--ink); }
+#about summary { color: var(--accent); }
+#about-text { margin: 0.4rem 0 0; max-width: 62ch; line-height: 1.55; }
+#about .credit { color: var(--muted); }
+#readout-text { margin: 0; font: inherit; white-space: pre; overflow-x: auto; }
+.credit { margin: 0.5rem 0 0; max-width: 62ch; font-size: 0.75rem; }
+.credit a { color: var(--muted); }
+.credit a:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
+.visually-hidden {
+  position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0;
+  overflow: hidden; clip-path: inset(50%); white-space: nowrap; border: 0;
+}
+/* Segmented switch (camera, speed): native radios, so arrow keys and screen readers work as usual. */
+.switch { margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 0.25rem; border: 0; font-size: 0.8rem; }
+.switch label {
+  position: relative; display: inline-flex; align-items: center; min-height: 24px;
+  padding: 0.3rem 0.7rem; border: 1px solid var(--muted); border-radius: 2px; cursor: pointer;
+}
+/* The radio stays in the page for keyboard and screen readers; the label is what you see. */
+.switch input { position: absolute; opacity: 0; inset: 0; margin: 0; cursor: pointer; }
+.switch label:has(input:checked) { color: var(--bg); background: var(--accent); border-color: var(--accent); }
+.switch label:has(input:focus-visible) { outline: 2px solid var(--ink); outline-offset: 2px; }
+/* Mission switch: links that look like the switch; the current landing is marked with aria-current. */
+#missions { align-items: center; }
+#missions a {
+  display: inline-flex; align-items: center; min-height: 24px; padding: 0.3rem 0.7rem;
+  color: var(--ink); text-decoration: none; border: 1px solid var(--muted); border-radius: 2px;
+}
+#missions a:hover { border-color: var(--ink); }
+#missions a[aria-current="page"] { color: var(--bg); background: var(--accent); border-color: var(--accent); }
+#missions a:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
+#views {
+  grid-area: views; align-self: start; justify-self: end; padding: 0.5rem 0.75rem 0.6rem; max-width: 19rem;
+  border-radius: 2px; background: rgb(13 11 10 / 0.85);
+}
+#views legend { float: left; width: 100%; padding: 0 0 0.35rem; color: var(--muted); font-size: 0.75rem; }
+#speed label { padding: 0.25rem 0.5rem; font-variant-numeric: tabular-nums; }
+#story {
+  grid-area: story; justify-self: end; align-self: end; width: min(26rem, 100%);
+  padding: 0.75rem 1rem; border-radius: 2px; background: rgb(13 11 10 / 0.85);
+  font-size: 0.8rem; line-height: 1.55;
+}
+#story summary { color: var(--accent); }
+#story h2 { display: inline; margin: 0; font-size: 0.85rem; font-weight: 600; }
+#story[open] summary { margin-bottom: 0.35rem; }
+/* Folded when the page opens: just the step's name and time, sized to fit, until clicked. */
+#story:not([open]) { width: auto; }
+.story-hint { display: block; line-height: 1.3; margin-top: 0.15rem; padding-left: 1.1rem; font-size: 0.72rem; }
+#story[open] .story-hint { display: none; }
+#story-text { margin: 0; }
+#story .credit { margin-top: 0.5rem; color: var(--muted); }
+#view-note { margin: 0.4rem 0 0; width: 100%; font-size: 0.72rem; line-height: 1.4; color: var(--muted); }
+#timeline {
+  grid-area: timeline; margin: 0 -1rem; padding: 0.75rem 1rem 0.6rem;
+  display: grid; grid-template-columns: auto 1fr auto auto auto; gap: 0.75rem; align-items: center;
+  /* Backed from the top, so Play and the clock stay readable over bright ground. */
+  background: linear-gradient(rgb(13 11 10 / 0.55), rgb(13 11 10 / 0.92));
+}
+#play {
+  font: inherit; color: var(--bg); background: var(--accent); border: 0;
+  padding: 0.4rem 0.9rem; border-radius: 2px; cursor: pointer;
+}
+#play:focus-visible, #scrub:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
+.secondary {
+  font: inherit; font-size: 0.8rem; color: var(--ink); background: none; min-height: 24px;
+  border: 1px solid var(--muted); padding: 0.3rem 0.7rem; border-radius: 2px; cursor: pointer;
+}
+.secondary:hover { border-color: var(--ink); }
+.secondary:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
+#scrub { width: 100%; accent-color: var(--accent); }
+#clock { font-variant-numeric: tabular-nums; min-width: 7ch; text-align: right; }
+#events {
+  grid-column: 1 / -1; list-style: none; margin: 0; padding: 0;
+  display: flex; flex-wrap: wrap; gap: 0.25rem 1rem; font-size: 0.75rem; color: var(--muted);
+}
+#events li { white-space: nowrap; }
+#events button {
+  font: inherit; color: inherit; background: none; border: 0; padding: 0; min-height: 24px; cursor: pointer;
+}
+#events button:hover { text-decoration: underline; text-underline-offset: 3px; }
+#events button:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
+#events li[data-past="true"] { color: var(--ink); }
+#events li[aria-current="step"] { color: var(--accent); text-decoration: underline; text-underline-offset: 3px; }
+/* Footer: flush under the timeline (no grid gap), on the same dark backing. */
+#site-footer {
+  grid-area: footer; margin: -1rem -1rem 0; padding: 0.35rem 1rem 0.6rem;
+  display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 0.25rem 1.5rem;
+  font-size: 0.7rem; color: var(--muted); background: rgb(13 11 10 / 0.92);
+  border-top: 1px solid rgb(154 143 132 / 0.18);
+}
+#site-footer p { margin: 0; }
+.made { margin-left: auto; }
+.heart { color: var(--accent); }
+#keys { margin: 0; }
+/* On a desktop-sized window, the timeline stays pinned to the bottom edge even when the
+   page has to scroll, so Play is never cut off. Not on short or zoomed windows, where a
+   pinned bar would cover too much of the view. */
+@media (width > 40rem) and (height > 34rem) {
+  #timeline { position: sticky; bottom: 0; }
+}
+#keys kbd {
+  font: inherit; padding: 0 0.3rem; border: 1px solid var(--muted); border-radius: 2px;
+}
+
+/* Compare landings: a modal over the replay. */
+#compare {
+  width: min(52rem, calc(100% - 2rem)); max-height: calc(100% - 2rem); padding: 1rem 1.25rem 1.25rem;
+  color: var(--ink); background: #1a1614; border: 1px solid rgb(154 143 132 / 0.35); border-radius: 2px;
+  font-size: 0.8rem; line-height: 1.5;
+}
+#compare::backdrop { background: rgb(13 11 10 / 0.7); }
+.compare-head { display: flex; justify-content: space-between; align-items: baseline; gap: 1rem; }
+#compare h2 { margin: 0; font-size: 0.95rem; font-weight: 600; color: var(--accent); }
+.compare-note { margin: 0.5rem 0 0.75rem; color: var(--muted); max-width: 70ch; }
+#compare-chart { width: 100%; }
+#compare-chart .uplot { font-family: inherit; }
+#compare-chart .u-legend { color: var(--ink); font-size: 0.75rem; margin-top: 0.25rem; }
+#compare-chart .u-legend th { font-weight: 400; }
+#compare-table { width: 100%; margin-top: 1rem; border-collapse: collapse; font-variant-numeric: tabular-nums; }
+#compare-table caption { text-align: left; color: var(--muted); padding-bottom: 0.35rem; }
+#compare-table th, #compare-table td { text-align: left; padding: 0.35rem 0.5rem 0.35rem 0; border-top: 1px solid rgb(154 143 132 / 0.25); }
+#compare-table thead th { color: var(--muted); font-weight: 400; }
+#compare-refs-box { margin-top: 0.75rem; color: var(--muted); }
+#compare-refs { margin: 0.5rem 0 0; }
+#compare-refs dt { color: var(--ink); margin-top: 0.6rem; }
+#compare-refs dd { margin: 0.15rem 0 0; }
+#compare-refs a { color: var(--muted); }
+
+/* No keyboard on a touch screen: the shortcut hint would only take room. */
+@media (hover: none) and (pointer: coarse) {
+  /* Touch: every control at least 44 px tall (Play also 44 px wide). */
+  #play { min-height: 44px; min-width: 44px; }
+  #scrub, .switch label, #missions a, #events button, .secondary { min-height: 44px; }
+  /* Summaries are one line: a 44 px line keeps the text centred in the taller target. */
+  summary { line-height: 44px; }
+  #story[open] summary { margin-bottom: 0; }
+  #keys { display: none; }
+}
+
+/* Phones: one column. The 3D view keeps the middle; the event list scrolls sideways. */
+@media (max-width: 40rem) {
+  #hud {
+    gap: 0.5rem; padding: 0 0.5rem;
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto auto auto 1fr auto auto auto;
+    grid-template-areas: "nav" "readout" "views" "." "story" "timeline" "footer";
+  }
+  #main-nav { margin: 0 -0.5rem; padding: 0.4rem 0.5rem; gap: 0.35rem 1rem; }
+  .nav-label { display: none; }
+  #site-footer { margin: -0.5rem -0.5rem 0; padding: 0.35rem 0.5rem 0.5rem; }
+  #readout { padding: 0.5rem 0.75rem; font-size: 0.68rem; line-height: 1.45; }
+  #readout-text { white-space: pre-wrap; }
+  #credits { margin-top: 0.4rem; }
+  #views { justify-self: stretch; max-width: none; padding: 0.4rem 0.6rem; align-items: center; }
+  /* The buttons name themselves; the legend stays for screen readers. */
+  #views legend {
+    position: absolute; width: 1px; height: 1px; padding: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap;
+  }
+  #view-note { margin-top: 0.25rem; font-size: 0.68rem; }
+  #story { justify-self: stretch; width: auto; padding: 0.5rem 0.75rem; font-size: 0.72rem; line-height: 1.45; }
+  #story[open] { max-height: 11rem; overflow-y: auto; }
+  #story h2 { font-size: 0.75rem; }
+  #timeline {
+    margin: 0 -0.5rem; padding: 0.5rem 0.5rem 0.75rem; gap: 0.5rem;
+    grid-template-columns: auto 1fr auto;
+    grid-template-areas: "play clock speed" "scrub scrub compare" "events events events";
+  }
+  #play { grid-area: play; }
+  #clock { grid-area: clock; text-align: left; }
+  #speed { grid-area: speed; }
+  #compare-open { grid-area: compare; }
+  #compare { padding: 0.75rem; }
+  #compare-table { font-size: 0.7rem; }
+  #scrub { grid-area: scrub; min-height: 24px; }
+  #events { grid-area: events; flex-wrap: nowrap; overflow-x: auto; gap: 1rem; padding-bottom: 0.25rem; }
+  #keys { display: none; }
+}

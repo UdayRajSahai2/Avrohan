@@ -1,0 +1,127 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Avrohan · Mars landing replay</title>
+    <!-- PNG first, SVG last: browsers that draw SVG icons take it; the others keep the PNG.
+         The ?v= query makes browsers drop a cached copy when the icon changes. -->
+    <link rel="icon" type="image/png" sizes="32x32" href="/avrohan-32.png?v=2" />
+    <link rel="icon" type="image/svg+xml" href="/avrohan.svg?v=2" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png?v=2" />
+  </head>
+  <body>
+    <canvas id="scene" aria-label="3D view of the descent"></canvas>
+    <div id="loader" role="status">
+      <div class="loader-card">
+        <svg class="loader-mark" width="72" height="72" viewBox="0 0 32 32" aria-hidden="true" focusable="false">
+          <path d="M2.5 29 Q16 19 29.5 29" class="mark-ground" />
+          <path d="M5 4 C13 5 17 10 16.5 17" class="mark-path" />
+          <circle class="mark-lander" cx="16.5" cy="20.4" r="2.3" />
+        </svg>
+        <p id="loader-text">Loading…</p>
+      </div>
+    </div>
+    <div id="hud">
+      <header id="main-nav">
+        <div id="brand">
+          <svg class="brand-mark" width="28" height="28" viewBox="0 0 32 32" aria-hidden="true" focusable="false">
+            <path d="M2.5 29 Q16 19 29.5 29" class="mark-ground" />
+            <path d="M5 4 C13 5 17 10 16.5 17" class="mark-path" />
+            <circle class="mark-lander" cx="16.5" cy="20.4" r="2.3" />
+          </svg>
+          <span class="wordmark">Avrohan</span>
+          <span class="gloss"><span lang="hi">अवरोहण</span> · descent</span>
+        </div>
+        <nav id="missions" class="switch" aria-label="Landing">
+          <span class="nav-label" aria-hidden="true">Landing</span>
+          <a href="?mission=perseverance">Perseverance</a>
+          <a href="?mission=curiosity">Curiosity</a>
+          <a href="?mission=insight">InSight</a>
+        </nav>
+      </header>
+      <aside id="readout" aria-label="Descent readout">
+        <details id="info">
+          <summary>
+            <span id="info-title"></span>
+            <span id="info-site"></span>
+            <span class="info-hint">Readout, about and sources</span>
+          </summary>
+          <div class="info-body">
+            <details id="about">
+              <summary id="about-title">About this landing</summary>
+              <p id="about-text"></p>
+              <p class="credit" id="about-source"></p>
+            </details>
+            <pre id="readout-text"></pre>
+            <details id="credits">
+              <summary>Sources and credits</summary>
+              <p class="credit" id="credit-data">Data:</p>
+              <p class="credit">Mars map: <a href="https://www.solarsystemscope.com/textures/" rel="noopener noreferrer">Solar System Scope</a>, from NASA data (<a href="https://creativecommons.org/licenses/by/4.0/" rel="noopener noreferrer">CC BY 4.0</a>)</p>
+              <p class="credit" id="credit-terrain"></p>
+            </details>
+          </div>
+        </details>
+      </aside>
+      <fieldset id="views" class="switch">
+        <legend>Camera</legend>
+        <label><input type="radio" name="view" value="chase" checked /> Chase</label>
+        <label><input type="radio" name="view" value="side" /> Side</label>
+        <label><input type="radio" name="view" value="ground" /> Ground</label>
+        <p id="view-note"></p>
+      </fieldset>
+      <details id="story">
+        <summary><h2 id="story-title"></h2><span class="story-hint">What happens here, and why</span></summary>
+        <p id="story-text"></p>
+        <p class="credit" id="story-source"></p>
+      </details>
+      <section id="timeline" aria-label="Landing timeline">
+        <button id="play" type="button">Play</button>
+        <input id="scrub" type="range" min="0" max="1000" value="0" aria-label="Time since atmospheric entry" />
+        <span id="clock">E+0 s</span>
+        <fieldset id="speed" class="switch">
+          <legend class="visually-hidden">Playback speed</legend>
+          <label><input type="radio" name="speed" value="1" checked /> 1×</label>
+          <label><input type="radio" name="speed" value="4" /> 4×</label>
+          <label><input type="radio" name="speed" value="10" /> 10×</label>
+        </fieldset>
+        <button id="compare-open" class="secondary" type="button">Compare landings</button>
+        <ol id="events" aria-label="Landing steps: choose one to jump to it"></ol>
+      </section>
+      <footer id="site-footer">
+        <p id="keys"><kbd>Space</kbd> play or pause · <kbd>←</kbd> <kbd>→</kbd> previous or next step · real time is 1×</p>
+        <p class="made">Made with <span class="heart" aria-hidden="true">♥</span><span class="visually-hidden">love</span> by Uday Raj Sahai</p>
+      </footer>
+    </div>
+    <dialog id="compare" aria-labelledby="compare-title">
+      <div class="compare-head">
+        <h2 id="compare-title">Three Mars landings, side by side</h2>
+        <button id="compare-close" class="secondary" type="button">Close</button>
+      </div>
+      <p class="compare-note">
+        Height above the ground against time since atmospheric entry. Each point is a value stated in the
+        sources; the thin lines only join the points and are not the real path. The height axis stretches
+        the lowest kilometres so the last minutes show. Each mission defines its entry height a little
+        differently (see "How each mission measures height").
+      </p>
+      <div id="compare-chart" aria-hidden="true"></div>
+      <table id="compare-table">
+        <caption>Key moments, as flown</caption>
+        <thead>
+          <tr><th scope="col">Mission</th><th scope="col">Entry speed</th><th scope="col">Parachute opens</th><th scope="col">Touchdown</th></tr>
+        </thead>
+        <tbody></tbody>
+      </table>
+      <details id="compare-refs-box">
+        <summary>How each mission measures height, and sources</summary>
+        <dl id="compare-refs"></dl>
+      </details>
+    </dialog>
+    <p id="no-webgl" hidden>
+      This browser cannot show the 3D view (WebGL is turned off or not supported). The timeline,
+      readout and step-by-step stories still work.
+    </p>
+    <p id="announce" class="visually-hidden" aria-live="polite"></p>
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>

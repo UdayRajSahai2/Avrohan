@@ -1,0 +1,26 @@
+{
+  "name": "avrohan",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Replay of a Mars landing (entry, descent and landing) in the browser.",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc --noEmit && vite build",
+    "preview": "vite preview",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "check": "tsc --noEmit && vitest run && vite build"
+  },
+  "dependencies": {
+    "three": "0.187.0",
+    "uplot": "1.6.32"
+  },
+  "devDependencies": {
+    "@types/three": "0.187.0",
+    "typescript": "7.0.2",
+    "vite": "8.3.7",
+    "vitest": "5.1.1"
+  }
+}
