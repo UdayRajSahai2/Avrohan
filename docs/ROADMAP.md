@@ -36,6 +36,7 @@ This is sized as a 4 to 6 week side project, worked on alongside Kaksha.
 - [x] Switching landing without reloading the page: the address still names the landing (`?mission=`, Back works), and a loader dims the view while that landing's terrain loads.
 - [x] The timeline always fits: the story sits beside the readout, and on desktop-sized windows the timeline is pinned to the bottom edge.
 - [x] Mobile layout: one column on phones (readout, camera, the 3D view, story, timeline), a shorter readout, folded credits, a sideways-scrolling event list, and a wider camera view on portrait screens. The 3D view itself is not simplified yet; measure on a phone first.
+- [x] Fits every screen without scrolling, checked from 320 × 568 to 2560 × 1300: a compact layout for short screens (phones on their side), card headers and steps sized for touch (the step list scrolls sideways), open cards that scroll inside themselves on phones, and slightly larger text on big screens.
 
 ## M4: Compare landings (weeks 5 to 6)
 - [x] Add Curiosity and InSight JSON files, as flown, from the post-flight papers (Way et al. 2013, Maddock et al. 2020 and their companions).

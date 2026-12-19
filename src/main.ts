@@ -143,8 +143,9 @@ function showTerrainStatus(status: "ready" | "failed") {
   loader.hidden = true;
 }
 
-// Phones get a shorter readout, so the 3D view keeps some room. Matches the phone layout in style.css.
-const narrow = window.matchMedia("(max-width: 40rem)");
+// Phones (upright or on their side) get a shorter readout, so the 3D view keeps some room.
+// Matches the phone and short-screen layouts in style.css.
+const narrow = window.matchMedia("(max-width: 40rem), (max-height: 32rem)");
 
 // Events before entry (cruise stage separation) are outside the replay but still
 // used for what Earth has heard so far.
