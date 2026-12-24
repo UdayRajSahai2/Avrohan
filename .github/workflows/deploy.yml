@@ -1,6 +1,8 @@
 # Builds the site and publishes dist/ to GitHub Pages on every push to main.
-# Shape follows Vite's "Deploying a Static Site" guide (GitHub Pages section) and
-# GitHub's Pages starter workflow; pnpm via pnpm/action-setup.
+# Shape follows GitHub's Pages starter workflows (a build job, then a deploy job that
+# needs it) and Vite's "Deploying a Static Site" guide; pnpm via pnpm/action-setup.
+# Two jobs, so the upload is finished before deploy looks for it, and "Re-run failed
+# jobs" re-runs only the deploy with the same single artifact.
 name: Deploy to GitHub Pages
 
 on:
@@ -13,15 +15,13 @@ permissions:
   pages: write
   id-token: write
 
+# One deployment at a time; a newer push waits rather than cutting a deploy off halfway.
 concurrency:
   group: "pages"
-  cancel-in-progress: true
+  cancel-in-progress: false
 
 jobs:
-  deploy:
-    environment:
-      name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
+  build:
     runs-on: ubuntu-latest
     steps:
       - name: Checkout
@@ -45,6 +45,14 @@ jobs:
         uses: actions/upload-pages-artifact@v5
         with:
           path: ./dist
+
+  deploy:
+    needs: build
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    runs-on: ubuntu-latest
+    steps:
       - name: Deploy
         id: deployment
         uses: actions/deploy-pages@v5
