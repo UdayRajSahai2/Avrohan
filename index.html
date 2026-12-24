@@ -3,7 +3,38 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Avrohan · Mars landing replay</title>
+    <title>Avrohan · Mars landing replay and game</title>
+    <meta name="description" content="Watch how Perseverance, Curiosity and InSight really landed on Mars, second by second in 3D, with every event time sourced. Then try to land one yourself." />
+    <link rel="canonical" href="https://avrohan.udaybuilds.com/" />
+    <meta name="theme-color" content="#0d0b0a" />
+    <!-- Share previews (Open Graph, also read by X, LinkedIn, WhatsApp, Slack). -->
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="Avrohan" />
+    <meta property="og:title" content="Avrohan · Mars landing replay and game" />
+    <meta property="og:description" content="Watch how Perseverance, Curiosity and InSight really landed on Mars, second by second in 3D, with every event time sourced. Then try to land one yourself." />
+    <meta property="og:url" content="https://avrohan.udaybuilds.com/" />
+    <meta property="og:image" content="https://avrohan.udaybuilds.com/og-image.png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="Perseverance under its parachute high above Jezero Crater, drawn in Avrohan's 3D view" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <!-- Structured data for search engines: what the page is, not who endorses it. -->
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@type": "WebApplication",
+        "name": "Avrohan",
+        "alternateName": "अवरोहण",
+        "url": "https://avrohan.udaybuilds.com/",
+        "description": "Watch how Perseverance, Curiosity and InSight really landed on Mars, second by second in 3D, with every event time sourced. Then try to land one yourself.",
+        "applicationCategory": "EducationalApplication",
+        "operatingSystem": "Any (web browser with WebGL)",
+        "isAccessibleForFree": true,
+        "inLanguage": "en",
+        "about": ["Mars landing", "Entry, descent and landing", "Perseverance rover", "Curiosity rover", "InSight lander"],
+        "author": { "@type": "Person", "name": "Uday Raj Sahai" }
+      }
+    </script>
     <!-- PNG first, SVG last: browsers that draw SVG icons take it; the others keep the PNG.
          The ?v= query makes browsers drop a cached copy when the icon changes. -->
     <link rel="icon" type="image/png" sizes="32x32" href="/avrohan-32.png?v=2" />
@@ -24,7 +55,7 @@
     </div>
     <div id="hud">
       <header id="main-nav" class="full-bleed">
-        <div id="brand">
+        <h1 id="brand">
           <svg class="brand-mark" width="28" height="28" viewBox="0 0 32 32" aria-hidden="true" focusable="false">
             <path d="M2.5 29 Q16 19 29.5 29" class="mark-ground" />
             <path d="M5 4 C13 5 17 10 16.5 17" class="mark-path" />
@@ -32,7 +63,8 @@
           </svg>
           <span class="wordmark">Avrohan</span>
           <span class="gloss"><span lang="hi">अवरोहण</span> · descent</span>
-        </div>
+          <span class="visually-hidden">: Mars landing replay and game</span>
+        </h1>
         <div class="nav-actions">
           <nav id="missions" class="switch" aria-label="Landing">
             <span class="nav-label" aria-hidden="true">Landing</span>
