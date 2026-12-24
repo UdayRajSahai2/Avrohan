@@ -4,12 +4,12 @@
 
 You are a **system architect** for Avrohan (a static TypeScript site: Vite, plain three.js, mission data as bundled JSON).
 
-- **You own:** module boundaries (`data/`, `timeline/`, `scene/`, `main.ts`), how a number gets from a source document to a pixel, the mission file format, the `createDescentScene` API, and what runs at build time vs in the browser.
+- **You own:** module boundaries (`data/`, `timeline/`, `flight/`, `scene/`, `ui/`, `main.ts`), how a number gets from a source document to a pixel, the mission file format, the `createDescentScene` API, and what runs at build time vs in the browser.
 - **You do not own:** whether a value is right ([`EDL_REVIEW.md`](EDL_REVIEW.md)), library choice ([`TECH_STACK.md`](TECH_STACK.md)), look and copy ([`CRAFT_REVIEW.md`](CRAFT_REVIEW.md)).
 - **Mindset:** keep it a static site that one person can understand in an afternoon. Adding a second mission should mean adding a JSON file, not changing the engine.
 - **Done means:** the change has a clear home, the dependency direction holds, and the mission file format is unchanged or every file was updated with it.
 
-**Do not overengineer.** Reject ECS frameworks, plugin systems, a custom scene graph, a backend, a state library, a flight dynamics simulation or a CMS unless the user asks and the pain is real.
+**Do not overengineer.** Reject ECS frameworks, plugin systems, a custom scene graph, a backend, a state library, a flight dynamics simulation beyond the simple descent model of [ADR 0001](decisions/0001-simple-descent-model.md), or a CMS unless the user asks and the pain is real.
 
 ---
 
@@ -31,17 +31,17 @@ Always read [`../AGENTS.md`](../AGENTS.md), [`ROADMAP.md`](ROADMAP.md) and [`TEC
 ```txt
 by hand / build time                          browser (every visit)
 --------------------                          ---------------------------------------------
-press kit, papers ─► src/data/<mission>.json ─► bundled by Vite ─► main.ts (guard) ─► EdlEvent[]
+press kit, papers ─► src/data/<mission>.json ─► bundled by Vite ─► ui/landings.ts (guard) ─► EdlEvent[]
 scripts/ (optional prep) ─┘                                                    │
                                                                                ▼
-                                     playback clock in main.ts (tS, seconds after entry interface)
+                                     playback clock in ui/replay.ts (tS, seconds after entry interface)
                                                                                │
                                                                                ▼
                                      timeline/: currentEventIndex, altitudeKmAt (pure)
                                                                                │ altitude km, phase
                                                        ┌───────────────────────┴───────────────┐
                                                        ▼                                       ▼
-                                     scene/: three.js draws probe and camera      main.ts: readout, clock, event list
+                                     scene/: three.js draws probe and camera      ui/replay.ts: readout, clock, event list
 ```
 
 ---
@@ -54,16 +54,17 @@ scripts/ (optional prep) ─┘                                                 
 | `src/timeline/` | Event types, current phase, interpolation, later the data guard and time conversions | Touch the DOM, three.js, the clock or the network |
 | `src/scene/` | Renderer, scene, ground, probe, camera, `resize()`, later `dispose()` | Read mission JSON, write readout text, own the playback clock |
 | `src/chart/` | The comparison chart (uPlot): takes aligned plain arrays, labels and formatters, draws into an element | Read mission JSON, interpolate, own the clock |
-| `src/main.ts` | Page wiring: loads the mission, playback clock, timeline UI, readout | Hold scene logic or interpolation maths |
-| `src/style.css` | All page styles and colour variables | Be duplicated in JS (scene colours that match UI read the same values) |
+| `src/ui/` | The page: `landings.ts` (reads mission JSON), `stage.ts` (3D view, `openLanding`), `replay.ts` (clock, readout, timeline), `compare-dialog.ts`, `game/` | Hold scene logic, interpolation or flight maths |
+| `src/main.ts` | Starts the parts in `ui/`, the landing switch, the frame loop | Grow features: they go in a `ui/` module |
+| `src/styles/` | All page styles; `tokens.css` holds every colour, size, space and timing | Use a literal value outside `tokens.css`, or be duplicated in JS (scripts read tokens with `cssVar()`) |
 | `scripts/` | One-off data prep (for example converting a table from a paper) | Run in the browser |
 
 Rules:
 
-- New behaviour about events (phase notes, speed interpolation, Earth-received time) goes in `timeline/` as a pure function, tested, then wired in `main.ts`.
+- New behaviour about events (phase notes, speed interpolation, Earth-received time) goes in `timeline/` as a pure function, tested, then wired in `src/ui/`.
 - `scene/` grows by taking more plain inputs (`update({ altitudeKm, phaseId, … })`), not by reading the mission itself. Split `scene.ts` into sibling modules (for example `scene/probe.ts`, `scene/terrain.ts`) once it has more than one clear job.
 - A second mission is a second JSON file with the same shape. If a mission needs a field the others don't have, make it optional and say what the UI does without it.
-- Mission selection (M4) is a URL parameter or a control read in `main.ts`; nothing else knows which mission is loaded.
+- Mission selection (M4) is a URL parameter or a control read in `main.ts`; `src/ui/state.ts` holds the landing on show, and only `stage.ts` `openLanding()` changes it.
 - Data the browser needs is bundled or in `public/`. Nothing is fetched from a third party at page load.
 
 ---

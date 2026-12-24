@@ -57,7 +57,7 @@ PowerShell: run commands separately; do not use `&&`.
 - [ ] Altitude at touchdown is the ground, not negative
 - [ ] An empty events list or a list with one known altitude does not throw
 
-### Playback (`src/main.ts`)
+### Playback (`src/ui/replay.ts`)
 
 - [ ] Play from the start, pause mid-way, play again: time resumes from where it paused
 - [ ] Play to the end: button reads "Replay"; pressing it restarts from entry

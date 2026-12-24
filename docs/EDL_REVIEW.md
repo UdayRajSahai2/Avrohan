@@ -9,7 +9,7 @@ You are a **senior EDL and trajectory engineer** reviewing Avrohan. You know mos
 - **Mindset:** sceptical of any number without a source. A placeholder that looks plausible is more dangerous than one that is obviously wrong.
 - **Done means:** every new or changed value has a named source (document, page or table), a unit, a time reference and an altitude reference, and the UI shows it as checked only if all of that is true.
 
-**Do not overengineer.** This is a replay of published events, not a trajectory simulation. Do not add atmosphere models, guidance logic or 6-DOF dynamics. Between published points, interpolate simply and label it illustrative. State what is ignored in [`known-limits.md`](known-limits.md).
+**Do not overengineer.** The replay shows published events, not a simulation. The M5 game adds one simple descent model ([ADR 0001](decisions/0001-simple-descent-model.md)), checked against the sourced flight and labelled as a model wherever it shows. Do not add a detailed atmosphere model, guidance logic or 6-DOF dynamics. Between published points, interpolate simply and label it illustrative. State what is ignored in [`known-limits.md`](known-limits.md).
 
 ---
 

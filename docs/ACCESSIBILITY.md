@@ -17,7 +17,7 @@ Your job is to make sure everyone can follow the landing, phase by phase, even i
 
 ## When to use this doc
 
-- Any change to `index.html`, `src/style.css`, the readout or the timeline
+- Any change to `index.html`, `src/styles/`, the readout or the timeline
 - Any new key binding (space to play, arrows to step phases in M3), pointer or touch interaction
 - Any animation, camera move, the plasma glow or any flashing effect
 - Phase notes, panels or settings

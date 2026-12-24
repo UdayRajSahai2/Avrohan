@@ -104,6 +104,25 @@ export function bearingDeg(fromLatDeg: number, fromLonDegEast: number, toLatDeg:
   return (Math.atan2(y, x) / DEG + 360) % 360;
 }
 
+/**
+ * The place a distance away along a great circle, starting on a bearing (from north
+ * through east). `planetRadiusKm` turns the distance into an angle.
+ */
+export function destinationDeg(
+  fromLatDeg: number,
+  fromLonDegEast: number,
+  bearingFromNorthDeg: number,
+  distanceKm: number,
+  planetRadiusKm: number,
+): { latDeg: number; lonDegEast: number } {
+  const d = distanceKm / planetRadiusKm;
+  const p1 = fromLatDeg * DEG;
+  const b = bearingFromNorthDeg * DEG;
+  const p2 = Math.asin(Math.sin(p1) * Math.cos(d) + Math.cos(p1) * Math.sin(d) * Math.cos(b));
+  const dl = Math.atan2(Math.sin(b) * Math.sin(d) * Math.cos(p1), Math.cos(d) - Math.sin(p1) * Math.sin(p2));
+  return { latDeg: p2 / DEG, lonDegEast: fromLonDegEast + dl / DEG };
+}
+
 /** Half-width of the time window used to estimate the direction of travel. */
 const DIRECTION_WINDOW_S = 2;
 const DEG = Math.PI / 180;

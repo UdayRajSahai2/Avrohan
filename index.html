@@ -23,7 +23,7 @@
       </div>
     </div>
     <div id="hud">
-      <header id="main-nav">
+      <header id="main-nav" class="full-bleed">
         <div id="brand">
           <svg class="brand-mark" width="28" height="28" viewBox="0 0 32 32" aria-hidden="true" focusable="false">
             <path d="M2.5 29 Q16 19 29.5 29" class="mark-ground" />
@@ -33,14 +33,17 @@
           <span class="wordmark">Avrohan</span>
           <span class="gloss"><span lang="hi">अवरोहण</span> · descent</span>
         </div>
-        <nav id="missions" class="switch" aria-label="Landing">
-          <span class="nav-label" aria-hidden="true">Landing</span>
-          <a href="?mission=perseverance">Perseverance</a>
-          <a href="?mission=curiosity">Curiosity</a>
-          <a href="?mission=insight">InSight</a>
-        </nav>
+        <div class="nav-actions">
+          <nav id="missions" class="switch" aria-label="Landing">
+            <span class="nav-label" aria-hidden="true">Landing</span>
+            <a href="?mission=perseverance">Perseverance</a>
+            <a href="?mission=curiosity">Curiosity</a>
+            <a href="?mission=insight">InSight</a>
+          </nav>
+          <button id="game-open" class="btn-primary" type="button" aria-controls="game">Land it yourself</button>
+        </div>
       </header>
-      <aside id="readout" aria-label="Descent readout">
+      <aside id="readout" class="panel" aria-label="Descent readout">
         <details id="info">
           <summary>
             <span id="info-title"></span>
@@ -63,20 +66,20 @@
           </div>
         </details>
       </aside>
-      <fieldset id="views" class="switch">
+      <fieldset id="views" class="switch panel">
         <legend>Camera</legend>
         <label><input type="radio" name="view" value="chase" checked /> Chase</label>
         <label><input type="radio" name="view" value="side" /> Side</label>
         <label><input type="radio" name="view" value="ground" /> Ground</label>
         <p id="view-note"></p>
       </fieldset>
-      <details id="story">
+      <details id="story" class="panel">
         <summary><h2 id="story-title"></h2><span class="story-hint">What happens here, and why</span></summary>
         <p id="story-text"></p>
         <p class="credit" id="story-source"></p>
       </details>
-      <section id="timeline" aria-label="Landing timeline">
-        <button id="play" type="button">Play</button>
+      <section id="timeline" class="full-bleed" aria-label="Landing timeline">
+        <button id="play" class="btn-primary" type="button">Play</button>
         <input id="scrub" type="range" min="0" max="1000" value="0" aria-label="Time since atmospheric entry" />
         <span id="clock">E+0 s</span>
         <fieldset id="speed" class="switch">
@@ -85,10 +88,94 @@
           <label><input type="radio" name="speed" value="4" /> 4×</label>
           <label><input type="radio" name="speed" value="10" /> 10×</label>
         </fieldset>
-        <button id="compare-open" class="secondary" type="button">Compare landings</button>
+        <button id="compare-open" class="btn-secondary" type="button">Compare landings</button>
         <ol id="events" aria-label="Landing steps: choose one to jump to it"></ol>
       </section>
-      <footer id="site-footer">
+      <section id="game" class="full-bleed" aria-labelledby="game-title" hidden>
+        <div class="game-head">
+          <h2 id="game-title">Land it yourself</h2>
+          <div class="game-head-actions">
+            <button id="game-levels" class="btn-secondary" type="button">Levels</button>
+            <button id="game-mute" class="btn-secondary" type="button" aria-pressed="false" aria-keyshortcuts="M">Mute</button>
+            <button id="game-exit" class="btn-secondary" type="button" aria-label="Exit the game">Exit</button>
+          </div>
+        </div>
+        <div id="game-picker" hidden>
+          <ol id="game-level-list"></ol>
+          <details class="game-more">
+            <summary>How the game works</summary>
+            <p>Fly Perseverance's last minutes yourself. Land a level to unlock the next one; stars and your best score stay in this browser.</p>
+          </details>
+        </div>
+        <div id="game-briefing" hidden>
+          <p id="game-briefing-level" class="briefing-level"></p>
+          <ol id="brief-steps" class="briefing-steps"></ol>
+          <p id="brief-tip" class="briefing-tip"></p>
+          <details class="game-more">
+            <summary>Why?</summary>
+            <ul id="brief-why"></ul>
+          </details>
+          <button id="game-start" class="btn-primary" type="button" aria-keyshortcuts="Space">Start <kbd>Space</kbd></button>
+        </div>
+        <div id="game-coach" aria-hidden="true" hidden>
+          <p class="coach-action"><span id="coach-action"></span> <span id="coach-status"></span></p>
+          <div class="coach-bar" id="coach-bar">
+            <span class="coach-good" id="coach-good"></span>
+            <span class="coach-perfect" id="coach-perfect"></span>
+            <span class="coach-marker" id="coach-marker"></span>
+          </div>
+        </div>
+        <div id="game-flight" tabindex="-1" hidden>
+          <div class="game-hud">
+            <canvas id="game-radar" aria-hidden="true"></canvas>
+            <dl id="game-gauges">
+              <div><dt>Height</dt><dd id="g-height"></dd></div>
+              <div><dt>Falling</dt><dd id="g-fall"></dd></div>
+              <div><dt>Drift</dt><dd id="g-drift"></dd></div>
+              <div><dt>Spot</dt><dd id="g-spot"></dd></div>
+              <div><dt>Fuel</dt><dd><meter id="g-fuel" min="0" max="1" low="0.2" high="0.5" optimum="1" value="1"></meter> <span id="g-fuel-text"></span></dd></div>
+              <div><dt>Clock</dt><dd id="g-time"></dd></div>
+            </dl>
+          </div>
+          <p id="game-keys"><kbd>↑</kbd> thrust <kbd>←</kbd><kbd>→</kbd> steer <kbd>Space</kbd> <span id="game-stage-key">next step</span> <kbd>R</kbd> retry</p>
+          <div id="game-touch">
+            <button id="t-left" class="btn-primary" type="button" aria-label="Steer back">◀</button>
+            <button id="t-right" class="btn-primary" type="button" aria-label="Steer forward">▶</button>
+            <button id="t-stage" class="btn-primary" type="button">Next step</button>
+            <button id="t-thrust" class="btn-primary" type="button">Thrust</button>
+          </div>
+          <details class="game-more" id="game-why">
+            <summary>Why?</summary>
+            <p id="game-hint"></p>
+          </details>
+        </div>
+        <div id="game-result" hidden>
+          <div class="game-result-head">
+            <h3 id="game-result-title"></h3>
+            <p id="game-stars" aria-hidden="true"></p>
+          </div>
+          <dl id="game-stats"></dl>
+          <ul id="game-grades" aria-label="Timing"></ul>
+          <p id="game-tip"></p>
+          <div class="game-result-actions">
+            <button id="game-retry" class="btn-primary" type="button" aria-keyshortcuts="R">Try again <kbd>R</kbd></button>
+            <button id="game-next" class="btn-secondary" type="button">Next landing</button>
+          </div>
+          <details class="game-more">
+            <summary>Details and sources</summary>
+            <ul id="game-result-lines"></ul>
+          </details>
+        </div>
+        <details class="game-more credit">
+          <summary>About these numbers</summary>
+          <p>
+            Heights and speeds are a simple model fitted to the real flight (Way et al. 2022, Table 7). Fuel,
+            steering, gusts, safe touchdown speeds and points are game rules, not from a source. The real
+            descent was flown by the spacecraft itself.
+          </p>
+        </details>
+      </section>
+      <footer id="site-footer" class="full-bleed">
         <p id="keys"><kbd>Space</kbd> play or pause · <kbd>←</kbd> <kbd>→</kbd> previous or next step · real time is 1×</p>
         <p class="made">Made with <span class="heart" aria-hidden="true">♥</span><span class="visually-hidden">love</span> by Uday Raj Sahai</p>
       </footer>
@@ -96,7 +183,7 @@
     <dialog id="compare" aria-labelledby="compare-title">
       <div class="compare-head">
         <h2 id="compare-title">Three Mars landings, side by side</h2>
-        <button id="compare-close" class="secondary" type="button">Close</button>
+        <button id="compare-close" class="btn-secondary" type="button">Close</button>
       </div>
       <p class="compare-note">
         Height above the ground against time since atmospheric entry. Each point is a value stated in the

@@ -107,7 +107,7 @@ Each role doc lists its own standards. The baseline for every change:
 
 1. Understand the request and the surrounding code first.
 2. **True before clear, clear before beautiful.** Sourced event times first, a readable timeline second, looks third.
-3. **Do not overengineer.** No ECS, no plugin system, no scene graph framework on top of three.js, no flight dynamics simulation, no abstractions for one call site.
+3. **Do not overengineer.** No ECS, no plugin system, no scene graph framework on top of three.js, no abstractions for one call site. The only flight model is the simple, labelled descent model of M5 ([ADR 0001](docs/decisions/0001-simple-descent-model.md)): no 6-DOF dynamics, no guidance logic, no detailed atmosphere model, no physics engine.
 4. Build the smallest correct change. Do not refactor unrelated code.
 5. Reuse what exists (`EdlEvent`, `parseMission`, `currentEventIndex`, `altitudeKmAt`, `speedKmSAt`, the formatters in `timeline/format.ts`, `createDescentScene`) before creating something new.
 6. Never guess library behaviour, event times or physical values. Check the version in `package.json`, read its docs, and cite the source of every number.
@@ -132,13 +132,32 @@ Each role doc lists its own standards. The baseline for every change:
 ```txt
 index.html            # shell: canvas, readout, timeline (play, scrub, clock, event list)
 src/
-  main.ts             # page wiring: loads the mission file, builds the timeline UI, runs the frame loop, writes the readout
-  style.css           # all styles; colours as CSS variables in :root
+  main.ts             # page wiring: imports the styles, starts the parts in ui/, the landing switch, the frame loop
+  styles/             # all styles; index.css imports them in cascade order
+    tokens.css        #   THE place to change the look: every colour, text size, space, corner, border, timing
+    base.css          #   page, shared buttons (.btn-primary, .btn-secondary), .switch, .panel, .credit, focus ring
+    layout.css        #   the grid over the 3D view, top bar, footer, loader
+    replay.css        #   readout, camera switch, story card, timeline, comparison dialog
+    game.css          #   Land it yourself: levels, briefing, coach, gauges, touch buttons, result
+  ui/                 # the page: with main.ts, the only code that touches the DOM
+    dom.ts            #   byId, setText, announce, cssVar (reads tokens), shared media queries
+    landings.ts       #   the three landings; the only file that reads mission JSON
+    state.ts          #   what is on show (landing, scene, replay clock, game on or off)
+    stage.ts          #   the 3D view and openLanding(), the one place the landing changes
+    replay.ts         #   play, pause, scrub, readout, story, event list; owns the replay clock
+    compare-dialog.ts #   the comparison chart and table (M4)
+    game/             #   Land it yourself: game.ts (controller, keys, touch), coach.ts, hud.ts, panel.ts
+                      #   (briefing and result), text.ts (words, tips), run.ts (types, shared rules), progress.ts
   data/               # one JSON file per landing (perseverance, curiosity, insight), every event with verified + source
   timeline/           # WHAT happened WHEN: event types, current phase, interpolated altitude
                       # pure: no DOM, no three.js, no clock, no network
+  flight/             # WHAT IF: the M5 descent model (ADR 0001); decisions in, a modelled descent out
+                      # pure, like timeline/; imports nothing from this repo
+                      # descent.ts (model), game.ts (prologue, camera rule), pilot.ts (hand-flown game, labelled game rules)
+  sound.ts            # the game's generated sound (Web Audio, no files); called only from ui/game/
   chart/
     compare.ts        # uPlot chart of several missions' altitude against time; takes plain arrays
+    radar.ts          # the game's height-against-distance radar on a canvas; takes plain values
   scene/              # HOW it looks (1 scene unit = 1 km, landing site at the origin, y up)
     scene.ts          #   renderer, lights, camera, composes the rest; update(altitudeKm, tS)
     choreography.ts   #   pure: event times in, vehicle pose and camera shot out
@@ -157,9 +176,10 @@ docs/                 # agent role guides, roadmap, data sources, known limits
 
 Dependency direction:
 
-- `timeline/` imports nothing from this repo and nothing that touches the DOM, three.js, the clock or the network.
+- `timeline/` imports nothing from this repo and nothing that touches the DOM, three.js, the clock or the network. `flight/` follows the same rule.
 - `scene/` imports nothing from `timeline/`. It takes plain values (site latitude and longitude, event times, altitude in km, time) and draws them.
-- `main.ts` is the only file that reads mission JSON, touches the page DOM or owns the playback clock. It composes `timeline/` and `scene/`.
+- `main.ts` and `src/ui/` are the only code that touches the page DOM. `src/ui/landings.ts` is the only file that reads mission JSON; `src/ui/replay.ts` owns the playback clock. They compose `timeline/`, `flight/` and `scene/`.
+- Styles use tokens only: a colour, size, space, corner or timing is a variable in `src/styles/tokens.css`, never a literal in another stylesheet. Scripts that need a page colour (the chart, the radar, the spot ring) read the token with `cssVar()` from `src/ui/dom.ts`.
 - Mission JSON is data only. Logic about events lives in `timeline/`, never in the data files.
 
 ---

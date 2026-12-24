@@ -26,6 +26,14 @@ export interface VehicleState {
 export interface DescentScene {
   update(state: VehicleState): void;
   setView(view: CameraView): void;
+  /** Replaces the event times the vehicle's parts follow (the game decides them as it goes). */
+  setTimes(times: EdlTimes): void;
+  /** The game's landing spot: a ring on the ground, or null for none. */
+  setSpot(spot: { latDeg: number; lonDegEast: number; radiusM: number } | null): void;
+  /** Camera shake, in metres (0 for none); ignored for visitors who ask for reduced motion. */
+  setShake(amountM: number): void;
+  /** Raises the picture by this many CSS pixels (0 for none), so the vehicle stays clear of a panel along the bottom. */
+  setFrameLift(liftPx: number): void;
   render(): void;
   resize(): void;
   /** Frees the GPU (the WebGL context is released) and ignores terrain that arrives later. */
@@ -46,9 +54,13 @@ export interface DescentSceneOptions {
   reducedMotion: { readonly matches: boolean };
   /** Overall direction of the approach (from north through east), for placing the cameras. */
   approachHeadingDeg: number;
+  /** The game's landing-spot ring, as a CSS colour (the page's accent token). */
+  spotColour: string;
 }
 
 const M_TO_KM = 0.001;
+/** The game's landing-spot ring sits just above the ground (chosen by eye). */
+const SPOT_LIFT_M = 0.5;
 /** How strongly the vehicle reflects the sky and ground (chosen by eye). */
 const VEHICLE_REFLECTION_STRENGTH = 0.45;
 const CAMERA_FAR_KM = 4000;
@@ -133,6 +145,7 @@ export function createDescentScene(canvas: HTMLCanvasElement, options: DescentSc
   });
   // Cap pixel ratio so the GTX 1050 stays smooth on high-DPI screens.
   renderer.setPixelRatio(Math.min(window.devicePixelRatio, 1.5));
+  let times = options.times;
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
   renderer.toneMappingExposure = 1.1;
   renderer.shadowMap.enabled = true;
@@ -221,6 +234,30 @@ export function createDescentScene(canvas: HTMLCanvasElement, options: DescentSc
   });
   scene.add(vehicle.group);
 
+  // The game's landing spot: a flat ring, unit radius, scaled to the level's spot. Lit by
+  // nothing and kept out of the fog, so it reads as a marker, not as part of the ground.
+  const spotRing = new THREE.Mesh(
+    new THREE.RingGeometry(0.9, 1, 96),
+    new THREE.MeshBasicMaterial({ color: new THREE.Color(options.spotColour), transparent: true, opacity: 0.9, side: THREE.DoubleSide, depthWrite: false, fog: false }),
+  );
+  spotRing.visible = false;
+  scene.add(spotRing);
+  let spot: { latDeg: number; lonDegEast: number; radiusM: number } | null = null;
+  const spotAxes: LocalAxes = { up: new THREE.Vector3(), north: new THREE.Vector3(), east: new THREE.Vector3() };
+  const RING_NORMAL = new THREE.Vector3(0, 0, 1);
+  let shakeM = 0;
+  const shake = new THREE.Vector3();
+  // Shifting the view window down by the lift draws everything that much higher on screen.
+  // https://threejs.org/docs/#PerspectiveCamera.setViewOffset
+  let frameLiftPx = 0;
+  const applyFrameLift = () => {
+    const w = canvas.clientWidth;
+    const h = canvas.clientHeight;
+    if (frameLiftPx > 0 && w > 0 && h > 0) camera.setViewOffset(w, h, 0, frameLiftPx, w, h);
+    else camera.clearViewOffset();
+    camera.updateProjectionMatrix();
+  };
+
   const mark = createTrackingMark();
   scene.add(mark);
 
@@ -238,7 +275,7 @@ export function createDescentScene(canvas: HTMLCanvasElement, options: DescentSc
   return {
     update({ tS, altitudeKm, latDeg, lonDegEast, headingDeg, flightPathDeg }) {
       const altKm = Math.max(altitudeKm, 0);
-      const pose = vehiclePoseAt(options.times, tS, landing);
+      const pose = vehiclePoseAt(times, tS, landing);
       // Deterministic flicker from time, so scrubbing shows the same frame each time; held
       // steady for visitors who ask for reduced motion (it pulses about 6 times a second).
       const flicker = options.reducedMotion.matches ? 0.5 : 0.5 + 0.5 * Math.sin(tS * 37) * Math.sin(tS * 23.3);
@@ -286,6 +323,19 @@ export function createDescentScene(canvas: HTMLCanvasElement, options: DescentSc
       // Keep the camera's "up" the local vertical, so the horizon stays level anywhere on Mars.
       camera.up.copy(cameraUp.copy(camera.position).sub(centre).normalize());
       camera.lookAt(aim);
+      // Engine shake: a small, fast, deterministic wobble of the whole view.
+      if (shakeM > 0 && !options.reducedMotion.matches) {
+        shake.set(Math.sin(tS * 91.7), Math.sin(tS * 73.1 + 1.3), Math.sin(tS * 57.9 + 2.1)).multiplyScalar(shakeM * M_TO_KM);
+        camera.position.add(shake);
+      }
+      if (spot) {
+        // Placed every frame: the terrain (and with it the ground height) may arrive late.
+        localAxes(spot.latDeg, spot.lonDegEast, toScene, spotAxes);
+        const groundKm = MARS_RADIUS_KM + surfaceKmAt(spot.latDeg, spot.lonDegEast) + SPOT_LIFT_M * M_TO_KM;
+        spotRing.position.copy(centre).addScaledVector(spotAxes.up, groundKm);
+        spotRing.quaternion.setFromUnitVectors(RING_NORMAL, spotAxes.up);
+        spotRing.scale.setScalar(spot.radiusM * M_TO_KM);
+      }
 
       // In the ground view, ring the vehicle when it is only a few pixels across.
       const distanceKm = camera.position.distanceTo(aim);
@@ -319,6 +369,20 @@ export function createDescentScene(canvas: HTMLCanvasElement, options: DescentSc
     setView(next) {
       view = next;
     },
+    setSpot(next) {
+      spot = next;
+      spotRing.visible = next !== null;
+    },
+    setFrameLift(liftPx) {
+      frameLiftPx = liftPx;
+      applyFrameLift();
+    },
+    setShake(amountM) {
+      shakeM = amountM;
+    },
+    setTimes(next) {
+      times = next;
+    },
     render() {
       renderer.render(scene, camera);
     },
@@ -335,7 +399,7 @@ export function createDescentScene(canvas: HTMLCanvasElement, options: DescentSc
       renderer.setSize(w, h, false);
       dust.resize(h * renderer.getPixelRatio());
       camera.aspect = w / h;
-      camera.updateProjectionMatrix();
+      applyFrameLift();
     },
   };
 }

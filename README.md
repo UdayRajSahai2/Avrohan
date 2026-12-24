@@ -38,6 +38,7 @@ An occasional **E−** time means *before* entry (for example, the cruise stage 
 - **Camera:** Chase (behind the vehicle), Side (profile) or Ground (looking up from the landing site).
 - **Landing:** switch between Perseverance, Curiosity and InSight in the top bar. The page doesn't reload, and the address keeps `?mission=perseverance|curiosity|insight` so links and the Back button work.
 - **Compare landings:** opens a chart of all three missions' altitude against time, with a table of the moments they share.
+- **Land it yourself:** fly Perseverance's last minutes. A short prologue shows why it can't be flown from Earth: everything you see is 11 min 22 s old and every command takes as long again to arrive. Then you fly it on board, over five Perseverance levels and one each for Curiosity and InSight: Space opens the parachute, drops the heat shield and cuts loose; ↑ fires the engines (level 1 brakes for you) and ← → steer onto the spot, on a fuel budget, with gusts on the harder levels. Before each landing a briefing explains the steps, and on the early levels a timing bar counts down to each one and slows time as it nears; every press is graded Perfect, Good, Early or Late against what Perseverance really did. Touch down softly for points and up to three stars, which unlock the next level; R retries at once. The scorecard puts your decisions beside the real ones and their sources. Heights and speeds come from a simple model fitted to the real flight and are marked "(model)"; fuel, safe speeds, gusts and points are game rules (see [`docs/known-limits.md`](docs/known-limits.md)).
 - **Cards:** the readout (top left) and the story of the current step (lower right) start folded; click to open them. The readout holds a short note on each mission ("About …"), the live altitude, speed and clocks, and the sources.
 
 ### Reading the readout
@@ -109,12 +110,20 @@ No UI framework, CSS framework, physics engine, post-processing stack or state l
 ```txt
 index.html            page shell: nav, canvas, readout, story card, timeline, footer
 src/
-  main.ts             the only file that reads mission JSON, touches the DOM or owns the playback clock
-  style.css           all styles; colours as CSS variables in :root
+  main.ts             page wiring: starts the parts in ui/, the landing switch, the frame loop
+  styles/             all styles; change the look in styles/tokens.css (every colour, size and space)
+  ui/                 the page (with main.ts, the only code that touches the DOM): replay, game/,
+                      compare dialog, stage (the 3D view), landings.ts (the only file that reads mission JSON)
   data/               one JSON file per landing; every event has verified + source
   timeline/           WHAT happened WHEN: event types, current phase, interpolated altitude and speed
                       (pure: no DOM, no three.js, no clock, no network)
+  flight/             WHAT IF: the game's descent model and rules (pure, like timeline/)
+    descent.ts        point-mass descent fitted to Perseverance's reconstructed flight
+    game.ts           the prologue (flown from Earth), the landing-camera rule and the scorecard's numbers
+    pilot.ts          the hand-flown landing: controls, fuel, gusts, levels, points and stars (game rules)
+  sound.ts            the game's generated sound (Web Audio, no audio files)
   chart/compare.ts    uPlot chart of the three missions' altitude against time
+  chart/radar.ts      the game's radar: height against distance to the spot (Canvas 2D)
   scene/              HOW it looks (1 scene unit = 1 km, landing site at the origin, y up)
     scene.ts          renderer, lights, camera; composes the rest
     choreography.ts   pure: event times in, vehicle pose and camera shot out
@@ -128,7 +137,7 @@ scripts/              one-off Node scripts for data prep; never run in the brows
 docs/                 roadmap, data sources, known limits, role guides
 ```
 
-**Dependency rules:** `timeline/` imports nothing that touches the DOM, three.js, the clock or the network. `scene/` imports nothing from `timeline/`; it takes plain numbers. `main.ts` joins the two.
+**Dependency rules:** `timeline/` imports nothing that touches the DOM, three.js, the clock or the network. `scene/` imports nothing from `timeline/`; it takes plain numbers. `src/ui/` joins them. Styles use the tokens in `src/styles/tokens.css` only.
 
 ### Mission files
 

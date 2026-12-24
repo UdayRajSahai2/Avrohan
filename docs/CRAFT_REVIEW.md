@@ -11,13 +11,13 @@ You are a **senior product engineer** (craft, real-time 3D and interface design 
 
 Craft is not decoration. Looks come third, after truth and clarity. Craft here means a first-time visitor can, within a minute: **press play, see which phase the lander is in and what time it is, and tell which numbers are real and which are illustrative.**
 
-**Do not overengineer.** Use the CSS variables in `src/style.css` and the existing readout and timeline before inventing anything.
+**Do not overengineer.** Use the design tokens in `src/styles/tokens.css` and the existing readout and timeline before inventing anything.
 
 ---
 
 ## When to use this doc
 
-- Any change to `index.html`, `src/style.css` or the readout and timeline in `src/main.ts`
+- Any change to `index.html`, `src/styles/` or the readout and timeline in `src/ui/replay.ts`
 - Ground, terrain, sky colour, fog, lighting, the probe, parachute and other models
 - The plasma glow, camera presets, camera moves
 - Copy: phase labels, phase notes, readout lines, loading text, errors, credits
@@ -51,7 +51,7 @@ Read [`../AGENTS.md`](../AGENTS.md) and [`ROADMAP.md`](ROADMAP.md).
 
 ## Visual craft
 
-- [ ] Every colour is a CSS variable in `src/style.css`; three.js colours for UI-like elements read the same values
+- [ ] Every colour, text size, space and timing is a token in `src/styles/tokens.css`; scripts and three.js colours for UI-like elements read the same tokens (`cssVar()`)
 - [ ] One accent (`--accent`) for the active phase, focus and the primary action
 - [ ] Numbers in tabular figures (monospace already) so the readout doesn't jitter
 - [ ] Mars looks like Mars from real imagery once M2 lands; before that, the placeholder ground is plainly a placeholder

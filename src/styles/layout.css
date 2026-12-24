@@ -1,0 +1,112 @@
+/* Layout: the 3D view behind, one grid of panels over it, the top bar, the footer and
+   the loader. Values come from tokens.css only. */
+
+#scene { position: fixed; inset: 0; width: 100%; height: 100%; display: block; }
+/* Shown only when there is no WebGL: in the middle of the empty view, under the panels. */
+#no-webgl {
+  position: fixed; top: 50%; left: 50%; transform: translate(-50%, -50%); width: min(34rem, 90vw); margin: 0;
+  padding: var(--space-8) var(--space-10); color: var(--ink); background: var(--surface-panel); border-radius: var(--radius); text-align: center;
+}
+
+/* One grid over the 3D view holds every panel, so they never overlap whatever their height:
+   the nav bar on top, the timeline and footer at the bottom. The middle column stays empty:
+   that is where the vehicle is framed. The readout runs down the left while the camera
+   switch and the story stack on the right. At least the window's height, and taller (the
+   page scrolls) when the panels need more, so nothing is cut off. Full-width bars reach
+   the window edges with a negative margin of one gutter. */
+#hud {
+  position: relative; min-height: 100vh; min-height: 100dvh; display: grid; gap: var(--gutter); padding: 0 var(--gutter);
+  grid-template-columns: minmax(0, auto) 1fr minmax(0, auto);
+  grid-template-rows: auto auto 1fr auto auto;
+  grid-template-areas: "nav nav nav" "readout . views" "readout . story" "timeline timeline timeline" "footer footer footer";
+  pointer-events: none;
+}
+#hud > * { pointer-events: auto; }
+.full-bleed { margin-inline: calc(-1 * var(--gutter)); padding-inline: var(--gutter); }
+
+/* Logo: a dashed descent path ending just above a planet's edge (our own mark; public/avrohan.svg is the same). */
+.mark-ground { fill: none; stroke: var(--accent); stroke-width: 2.4; stroke-linecap: round; }
+.mark-path { fill: none; stroke: var(--ink); stroke-width: 1.8; stroke-linecap: round; stroke-dasharray: 2.4 2.6; }
+.mark-lander { fill: var(--accent); }
+
+/* Top bar: the logo on the left, the landing switch and the game on the right. */
+#main-nav {
+  grid-area: nav; padding-block: var(--space-4);
+  display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: var(--space-4) var(--space-12);
+  background: var(--surface-bar); border-bottom: var(--border) var(--line);
+}
+#brand { display: flex; align-items: center; flex-wrap: wrap; gap: var(--space-2) var(--space-4); line-height: var(--leading-tight); }
+.brand-mark { width: 1.75rem; height: 1.75rem; flex: none; }
+.wordmark { color: var(--ink); font-size: var(--text-lg); font-weight: var(--weight-bold); letter-spacing: var(--tracking-wide); }
+.gloss, .nav-label { color: var(--muted); font-size: var(--text-xs); }
+.nav-label { margin-right: var(--space-3); }
+.nav-actions { display: flex; align-items: center; flex-wrap: wrap; gap: var(--space-4) var(--space-8); }
+#missions { align-items: center; }
+
+/* Footer: flush under the timeline (no grid gap), on the same dark backing. */
+#site-footer {
+  grid-area: footer; margin-top: calc(-1 * var(--gutter)); padding-block: var(--space-3) var(--space-5);
+  display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: var(--space-2) var(--space-12);
+  font-size: var(--text-2xs); color: var(--muted); background: var(--surface-bar);
+  border-top: var(--border) var(--line-subtle);
+}
+#site-footer p { margin: 0; }
+.made { margin-left: auto; }
+.heart { color: var(--accent); }
+#keys { margin: 0; }
+
+/* Loader: dims the 3D view while a landing's terrain loads. It sits under the panels and
+   lets clicks through, so the timeline and switches stay usable. */
+#loader {
+  position: fixed; inset: 0; display: grid; place-items: center; pointer-events: none;
+  background: var(--surface-dim);
+  /* Fades in only after a quarter second, so a quick load never flashes it. */
+  animation: loader-in var(--duration-fast) var(--duration-fast) both;
+}
+@keyframes loader-in { from { opacity: 0; } }
+.loader-card { display: grid; justify-items: center; gap: var(--space-6); }
+.loader-mark { width: 4.5rem; height: 4.5rem; overflow: visible; }
+#loader-text { margin: 0; color: var(--ink); font-size: var(--text-md); }
+/* The lander drifts down towards the ground and fades, over and over. */
+#loader .mark-lander { animation: descend var(--duration-loop) ease-in infinite; }
+@keyframes descend {
+  from { transform: translateY(-9px); opacity: 0; }
+  30% { opacity: 1; }
+  to { transform: translateY(0); opacity: 1; }
+}
+@media (prefers-reduced-motion: reduce) {
+  #loader .mark-lander { animation: none; }
+}
+
+/* Desktop: the timeline (or the game) stays pinned to the bottom edge even when the page
+   has to scroll, so Play is never cut off. Not on short or zoomed windows. */
+@media (width > 40rem) and (height > 34rem) {
+  #timeline, #game { position: sticky; bottom: 0; }
+}
+
+/* Touch: no keyboard, so no shortcut line. */
+@media (hover: none) and (pointer: coarse) {
+  #keys { display: none; }
+}
+
+/* Short screens: everything tighter so the panels fit around the 3D view. */
+@media (max-height: 32rem) {
+  #hud { gap: var(--space-4); }
+  #main-nav { padding-block: var(--space-2); }
+  .gloss, .nav-label { display: none; }
+  #site-footer { padding-block: var(--space-2) var(--space-2); }
+}
+
+/* Phones: one column, with a narrower gutter. The 3D view keeps the middle. */
+@media (max-width: 40rem) {
+  #hud {
+    --gutter: var(--space-4);
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto auto auto 1fr auto auto auto;
+    grid-template-areas: "nav" "readout" "views" "." "story" "timeline" "footer";
+  }
+  #main-nav { padding-block: var(--space-3); gap: var(--space-3) var(--space-8); }
+  .nav-label { display: none; }
+  #site-footer { padding-block: var(--space-3) var(--space-4); }
+  #keys { display: none; }
+}

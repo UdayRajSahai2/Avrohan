@@ -1,0 +1,185 @@
+/* Land it yourself (M5). The game panel takes the timeline's place. Reading is folded into
+   <details> ("Why?", "Details and sources"), so playing needs only a glance.
+   Values come from tokens.css only. */
+
+/* While the game is on, its gauges stand in for the readout, and the game sets the camera
+   (side on). Both cards go, so the vehicle has the view to itself. */
+.game-on #readout, .game-on #views { display: none; }
+#game {
+  grid-area: timeline; padding-block: var(--space-5) var(--space-4);
+  font-size: var(--text-sm); line-height: var(--leading-snug);
+  background: var(--surface-game);
+}
+#game-flight:focus, #game-flight:focus-visible { outline: none; }
+.game-head { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: var(--space-3) var(--space-8); margin-bottom: var(--space-4); }
+.game-head-actions { display: flex; flex-wrap: wrap; gap: var(--space-3); }
+.game-head-actions .btn-secondary { padding: var(--space-2) var(--space-5); }
+#game h2 { margin: 0; font-size: var(--text-md); font-weight: var(--weight-bold); color: var(--accent); }
+
+/* Folded reading: a small "Why?" under the play area. */
+.game-more { margin-top: var(--space-3); color: var(--muted); font-size: var(--text-xs); }
+.game-more summary { width: fit-content; }
+.game-more[open] > :not(summary) { max-height: 9rem; overflow-y: auto; margin: var(--space-3) 0 0; max-width: 80ch; }
+.game-more ul { padding-left: var(--space-8); }
+.game-more li + li { margin-top: var(--space-2); }
+
+/* Levels: one card each. */
+#game-level-list { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(11rem, 1fr)); gap: var(--space-4); }
+.level {
+  width: 100%; height: 100%; display: flex; flex-direction: column; align-items: flex-start; gap: var(--space-1);
+  font: inherit; text-align: left; color: var(--ink); background: var(--fill-subtle);
+  border: var(--border) var(--line-strong); border-radius: var(--radius); padding: var(--space-4) var(--space-6); cursor: pointer;
+}
+.level:hover:not(:disabled) { border-color: var(--accent); }
+.level:disabled { cursor: default; color: var(--muted); }
+.level-name { font-weight: var(--weight-bold); }
+.level-info { color: var(--muted); font-size: var(--text-xs); }
+
+/* Briefing: the five steps as a strip of numbered tiles, the reasons folded below. */
+.briefing-level { margin: 0 0 var(--space-4); color: var(--ink); }
+.briefing-steps { list-style: none; margin: 0; padding: 0; display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: var(--space-3); }
+.briefing-steps li {
+  display: flex; flex-direction: column; align-items: center; gap: var(--space-2); padding: var(--space-4) var(--space-2); text-align: center;
+  background: var(--fill-subtle); border: var(--border) var(--line); border-radius: var(--radius);
+}
+.step-n {
+  display: grid; place-items: center; width: 1.5rem; height: 1.5rem; border-radius: 50%;
+  background: var(--accent); color: var(--on-accent); font-weight: var(--weight-bold);
+}
+.step-name { font-weight: var(--weight-bold); }
+.step-keys { display: flex; gap: var(--space-2); }
+.step-goal { color: var(--good); }
+.step-touch { display: none; color: var(--muted); }
+.briefing-tip { margin: var(--space-4) 0 0; }
+.tip-green { color: var(--good); font-weight: var(--weight-bold); }
+#game-start { margin-top: var(--space-4); }
+
+/* The coach: above the game panel, under the vehicle. Its text is also announced. */
+#game-coach {
+  position: fixed; left: 50%; bottom: var(--coach-bottom, 40%); transform: translateX(-50%); z-index: var(--z-coach);
+  width: min(24rem, calc(100% - 1.5rem)); padding: var(--space-4) var(--space-6) var(--space-5); text-align: center;
+  background: var(--surface-panel); border: var(--border) var(--line-strong); border-radius: var(--radius);
+  pointer-events: none;
+}
+.coach-action { margin: 0; font-size: var(--text-lg); font-weight: var(--weight-bold); color: var(--ink); }
+#coach-status { color: var(--muted); font-variant-numeric: tabular-nums; }
+#game-coach[data-tone="now"] { border-color: var(--good); }
+#game-coach[data-tone="now"] #coach-status, #game-coach[data-tone="good"] .coach-action { color: var(--good); }
+#game-coach[data-tone="late"] { border-color: var(--danger); }
+#game-coach[data-tone="late"] .coach-action, #game-coach[data-tone="late"] #coach-status, #game-coach[data-tone="bad"] .coach-action { color: var(--danger); }
+.coach-bar { position: relative; height: 0.9rem; margin-top: var(--space-3); background: var(--fill); border-radius: var(--radius); }
+.coach-good, .coach-perfect, .coach-marker { position: absolute; top: 0; bottom: 0; }
+.coach-good { background: var(--good-soft); }
+.coach-perfect { background: var(--good-strong); }
+.coach-marker { width: 3px; margin-left: -1px; top: calc(-1 * var(--space-2)); bottom: calc(-1 * var(--space-2)); background: var(--ink); }
+/* Steering: the vehicle is a dot; the green band is the spot. */
+.coach-bar[data-mode="steer"] .coach-good { background: var(--good-strong); }
+.coach-bar[data-mode="steer"] .coach-marker {
+  width: 0.8rem; height: 0.8rem; top: var(--space-1); bottom: auto; margin-left: -0.4rem;
+  border-radius: 50%; background: var(--accent); box-shadow: 0 0 0 2px var(--bg);
+}
+@media (prefers-reduced-motion: no-preference) {
+  #game-coach[data-tone="now"] { animation: coach-pulse var(--duration-pulse) ease-in-out infinite alternate; }
+}
+@keyframes coach-pulse { to { box-shadow: 0 0 0 3px var(--good-glow); } }
+
+/* In flight: radar and gauges side by side. */
+.game-hud { display: flex; flex-wrap: wrap; align-items: stretch; gap: var(--space-4) var(--space-10); }
+#game-radar {
+  width: 15rem; height: 7rem; flex: none; display: block;
+  background: var(--surface-scrim); border: var(--border) var(--line); border-radius: var(--radius);
+}
+#game-gauges {
+  flex: 0 1 34rem; margin: 0; display: grid; grid-template-columns: repeat(3, minmax(5.5rem, 1fr)); gap: var(--space-2) var(--space-8);
+  align-content: start; font-variant-numeric: tabular-nums;
+}
+#game-gauges dt { color: var(--muted); font-size: var(--text-xs); }
+#game-gauges dd { margin: 0; font-size: var(--text-lg); white-space: nowrap; }
+#game-gauges dd.danger { color: var(--danger); font-weight: var(--weight-bold); }
+#g-fuel { width: 4rem; vertical-align: middle; }
+#game-keys { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2) var(--space-3); margin: var(--space-4) 0 0; color: var(--muted); }
+/* Touch: big hold buttons, steering for the left thumb, staging and thrust for the right. */
+#game-touch {
+  display: none; grid-template-columns: 1fr 1fr 1.4fr 2fr; gap: var(--space-4); margin-top: var(--space-4);
+  touch-action: none; user-select: none; -webkit-user-select: none;
+}
+#game-touch button { min-height: var(--touch-big); font-size: var(--text-lg); }
+#game-touch button:disabled { color: var(--muted); background: none; border: var(--border) var(--muted); }
+#game-touch #t-left, #game-touch #t-right { background: var(--fill); color: var(--ink); font-size: var(--text-2xl); }
+
+/* Result: stars, three numbers, a chip per step, one tip; the rest folded. */
+.game-result-head { display: flex; align-items: baseline; flex-wrap: wrap; gap: 0 var(--space-8); }
+#game-result h3 { margin: 0; font-size: var(--text-lg); color: var(--ink); }
+#game-stars { margin: 0; font-size: var(--text-3xl); letter-spacing: 0.15em; color: var(--accent); }
+#game-stats { margin: var(--space-3) 0 0; display: grid; grid-template-columns: repeat(3, minmax(0, 12rem)); gap: var(--space-4); }
+#game-stats div { padding: var(--space-3) var(--space-5); background: var(--fill-subtle); border-radius: var(--radius); }
+#game-stats dt { color: var(--muted); font-size: var(--text-xs); }
+#game-stats dd { margin: 0; font-size: var(--text-xl); font-weight: var(--weight-bold); font-variant-numeric: tabular-nums; }
+#game-grades { list-style: none; margin: var(--space-4) 0 0; padding: 0; display: flex; flex-wrap: wrap; gap: var(--space-3); }
+.grade { padding: var(--space-1) var(--space-4); border-radius: var(--radius-pill); border: var(--border) var(--muted); color: var(--muted); font-size: var(--text-xs); }
+.grade-perfect, .grade-good { border-color: var(--good); color: var(--good); }
+.grade-early, .grade-late, .grade-blind, .grade-never { border-color: var(--danger); color: var(--danger); }
+#game-tip { margin: var(--space-4) 0 0; color: var(--ink); font-weight: var(--weight-bold); }
+.game-result-actions { display: flex; flex-wrap: wrap; gap: var(--space-4); margin-top: var(--space-4); }
+#game .credit { margin-bottom: 0; }
+
+/* Touch screens: buttons instead of the key line, 44 px targets. */
+@media (hover: none) and (pointer: coarse) {
+  .level { min-height: var(--touch-min); }
+  #game-keys, .briefing-steps kbd, .step-keys { display: none; }
+  .step-touch { display: inline; }
+  #game-touch { display: grid; }
+}
+
+/* Phones (portrait): everything compact; the radar becomes a strip. */
+@media (max-width: 40rem) {
+  #game { padding-block: var(--space-4) var(--space-5); font-size: var(--text-xs); }
+  #game h2 { font-size: var(--text-md); }
+  #game-radar { width: 100%; height: 4.5rem; }
+  #game-gauges { flex-basis: 100%; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--space-2) var(--space-4); }
+  /* Four gauges: the coach shows the spot, and the clock matters less. */
+  #game-gauges div:has(#g-spot), #game-gauges div:has(#g-time) { display: none; }
+  #game-gauges dd { font-size: var(--text-sm); }
+  #g-fuel { width: 2.5rem; }
+  .briefing-steps { gap: var(--space-2); font-size: var(--text-2xs); }
+  .briefing-steps li { padding: var(--space-3) var(--space-1); }
+  .step-keys kbd { padding: 0 var(--space-1); }
+  #game-stats { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--space-2); }
+  #game-stats dd { font-size: var(--text-lg); }
+  .coach-action { font-size: var(--text-md); }
+}
+
+/* Short screens (a phone on its side, a small window): one row of gauges and no radar,
+   so the vehicle keeps most of the view. */
+@media (max-height: 32rem) {
+  #game { padding-block: var(--space-2) var(--space-3); font-size: var(--text-xs); }
+  .game-head { margin-bottom: var(--space-2); }
+  #game-radar, #game-why, #game .credit { display: none; }
+  #game-gauges { flex: 1 1 100%; grid-template-columns: repeat(6, minmax(0, 1fr)); }
+  #game-gauges dd { font-size: var(--text-sm); }
+  #game-touch { margin-top: var(--space-2); }
+  #game-touch button { min-height: var(--touch-min); }
+  .briefing-steps li { flex-direction: row; justify-content: center; flex-wrap: wrap; padding: var(--space-2); }
+  #game-coach { padding: var(--space-2) var(--space-5) var(--space-3); }
+  .game-more[open] > :not(summary) { max-height: 5rem; }
+}
+
+/* Small screens in the game: the vehicle needs the view, so the panel gives up what the
+   coach already shows. The landing switch goes (Exit brings it back), the title and the
+   buttons share a row, and "About these numbers" waits for the briefing and the result. */
+@media (max-width: 40rem), (max-height: 32rem) {
+  .game-on #missions { display: none; }
+  #game:has(#game-flight:not([hidden])) .credit { display: none; }
+  .game-head { flex-wrap: nowrap; }
+  #game h2 { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .game-head-actions { flex-wrap: nowrap; }
+  .game-head-actions .btn-secondary { padding: var(--space-2) var(--space-4); }
+}
+/* Short phones: no radar strip. */
+@media (max-width: 40rem) and (max-height: 48rem) {
+  #game-radar { display: none; }
+}
+/* The narrowest phones (320 px): fuel as a number only, so the gauges fit. */
+@media (max-width: 22rem) {
+  #g-fuel { display: none; }
+}

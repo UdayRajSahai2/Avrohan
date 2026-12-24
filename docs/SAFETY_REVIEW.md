@@ -76,7 +76,7 @@ This is a practical checklist, not legal advice. Read each source's current term
 ### Privacy
 
 - [ ] No analytics, cookies or third-party scripts without approval; if analytics are added, cookie-free and disclosed
-- [ ] Anything stored in `localStorage` (later) stays in the browser and can be cleared
+- [ ] Anything stored in `localStorage` stays in the browser and can be cleared. Today: the game's progress (`avrohan.game.v1`: prologue done, best points and stars per level) and the mute setting (`avrohan.sound.muted`), read through a guard that drops anything unexpected
 
 ### Dependencies and build
 

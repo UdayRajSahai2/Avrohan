@@ -31,7 +31,7 @@ Also follow [`../AGENTS.md`](../AGENTS.md). Pair with [`EDL_REVIEW.md`](EDL_REVI
 2. **Types carry meaning.** Units in names; a guard at the data boundary; no `any`.
 3. **Smallest correct change.** No drive-by refactors or dependency bumps.
 4. **Reuse before invent.** `EdlEvent`, `currentEventIndex`, `altitudeKmAt`, `createDescentScene`, `byId`.
-5. **One job per module.** `timeline/` knows what happened when, `scene/` draws, `main.ts` wires the page and owns the clock.
+5. **One job per module.** `timeline/` knows what happened when, `scene/` draws, `ui/` wires the page (`ui/replay.ts` owns the clock), `main.ts` starts it.
 6. **Pure where possible.** Calculations take time and events as arguments and return values. Side effects (DOM, WebGL, the clock) live at the edges.
 7. **No dead code.** No unused exports, commented-out blocks or debug logging.
 
@@ -62,7 +62,7 @@ Also follow [`../AGENTS.md`](../AGENTS.md). Pair with [`EDL_REVIEW.md`](EDL_REVI
 | Magic number (`0.15`, `410`, `0.125`) without a name | A named constant with unit, and a source if it's physical |
 | A class holding no state | A function |
 | `try { } catch { }` that hides an error | Let it fail, or handle it and log with context |
-| `main.ts` growing interpolation or phase logic | A pure function in `timeline/` |
+| `main.ts` or `ui/` growing interpolation or phase logic | A pure function in `timeline/` |
 | `scene.ts` reading mission JSON | Pass plain values into `update()` |
 | `new THREE.Vector3()` inside the frame loop | A module-level scratch vector |
 | Comment that restates the code | Delete it; keep comments that explain why or cite a source |

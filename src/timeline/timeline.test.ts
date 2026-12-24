@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { adjacentEventTime, alignAltitudes, altitudeKmAt, bearingDeg, currentEventIndex, type EdlEvent, flightAt, sourcedAltitudes, speedKmSAt, type TrackPoint } from "./timeline";
+import { adjacentEventTime, alignAltitudes, altitudeKmAt, bearingDeg, currentEventIndex, destinationDeg, type EdlEvent, flightAt, sourcedAltitudes, speedKmSAt, type TrackPoint } from "./timeline";
 
 // Made-up events: round numbers so expected values are easy to check by hand.
 function ev(id: string, tS: number, altitudeKm: number | null, speedKmS: number | null): EdlEvent {
@@ -60,6 +60,17 @@ describe("speedKmSAt", () => {
   it("interpolates speed independently of altitude", () => {
     expect(speedKmSAt(events, 50)).toBeCloseTo(3, 10);
     expect(speedKmSAt(events, 200)).toBe(0);
+  });
+});
+
+describe("destinationDeg", () => {
+  it("goes the given distance on the given bearing", () => {
+    const R = 3389.5;
+    const east = destinationDeg(0, 0, 90, (Math.PI / 180) * R, R);
+    expect(east.latDeg).toBeCloseTo(0, 9);
+    expect(east.lonDegEast).toBeCloseTo(1, 9);
+    const there = destinationDeg(18.44, 77.45, 100, 17.36, R);
+    expect(bearingDeg(18.44, 77.45, there.latDeg, there.lonDegEast)).toBeCloseTo(100, 6);
   });
 });
 
