@@ -34,7 +34,8 @@ An occasional **E−** time means *before* entry (for example, the cruise stage 
 - **Play / pause:** the Play button or **Space**.
 - **Scrub:** drag the timeline slider; it runs from E+0 to touchdown.
 - **Step:** **←** / **→** jump to the previous or next event; you can also click any step in the event list.
-- **Speed:** 1× (real time), 4× or 10×.
+- **First visit:** a short window says what the landing was and offers to show it or let you fly it. **What is this?** in the top bar brings it back.
+- **Speed:** Guided, 1× (real time), 4× or 10×. Guided tells the landing in sourced captions and sets the speed so each can be read; it says how fast it is playing.
 - **Camera:** Chase (behind the vehicle), Side (profile) or Ground (looking up from the landing site).
 - **Landing:** switch between Perseverance, Curiosity and InSight in the top bar. The page doesn't reload, and the address keeps `?mission=perseverance|curiosity|insight` so links and the Back button work.
 - **Compare landings:** opens a chart of all three missions' altitude against time, with a table of the moments they share.

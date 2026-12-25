@@ -74,7 +74,7 @@ Read [`../AGENTS.md`](../AGENTS.md) and [`ROADMAP.md`](ROADMAP.md).
 - [ ] Camera follows smoothly; preset changes ease and take under two seconds, instant under reduced motion
 - [ ] Only `transform` and `opacity` animate in CSS; never `transition: all`
 - [ ] Playback never starts on its own; the visitor presses play
-- [ ] Playback speed is 1:1 with real time by default; faster speeds are labelled (for example "×4")
+- [ ] Playback speed is 1:1 with real time by default; faster speeds are labelled (for example "×4"). The guided replay sets its own speed from each caption's reading time and says how fast it is playing
 
 ---
 
@@ -87,7 +87,7 @@ Read [`../AGENTS.md`](../AGENTS.md) and [`ROADMAP.md`](ROADMAP.md).
 | A beautiful descent with no phase or time shown | The visitor can't tell what is happening when |
 | Dramatic music or narration on load | Disorienting; breaks reduced motion; not ours |
 | Copying a mission animation's camera path or framing | Originality rule |
-| A tutorial wall before the first frame | Let them press play; the controls are obvious |
+| A tutorial wall | The intro is one screen, once, over the live 3D view, and closes with one press; the guided replay explains the rest as it happens |
 
 ---
 

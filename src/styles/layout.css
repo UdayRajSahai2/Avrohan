@@ -42,6 +42,8 @@
 .nav-label { margin-right: var(--space-3); }
 .nav-actions { display: flex; align-items: center; flex-wrap: wrap; gap: var(--space-4) var(--space-8); }
 #missions { align-items: center; }
+/* Beside the logo, where the question comes up. */
+#intro-open { margin-right: auto; }
 
 /* Footer: flush under the timeline (no grid gap), on the same dark backing. */
 #site-footer {
@@ -106,7 +108,8 @@
     grid-template-areas: "nav" "readout" "views" "." "story" "timeline" "footer";
   }
   #main-nav { padding-block: var(--space-3); gap: var(--space-3) var(--space-8); }
-  .nav-label { display: none; }
+  .gloss, .nav-label { display: none; }
+  #intro-open { margin-right: 0; }
   #site-footer { padding-block: var(--space-3) var(--space-4); }
   #keys { display: none; }
 }

@@ -2,6 +2,13 @@
   "mission": "InSight",
   "about": "A NASA lander, not a rover: it came down on three legs in Elysium Planitia and stayed there to study the inside of Mars. Its full name says how: Interior Exploration using Seismic Investigations, Geodesy and Heat Transport, with a seismometer (SEIS) and a heat-flow probe (HP3) on board. Its landing reused the proven design of the Phoenix lander, with the same capsule shape, so instead of a sky crane it lands on its own rockets and legs.",
   "about_source": "Maddock et al. 2020, p. 1 and p. 6; JPL milestones",
+  "intro": {
+    "title": "Can a lander reach Mars safely, all by itself?",
+    "mission": "What is Mars like deep inside? NASA sent InSight to find out. It would stay in one place and use an instrument that feels the ground shake.",
+    "stakes": "Landing on Mars is hard: by 2021, only about half of all attempts had worked. And InSight's capsule did not steer as it fell through the air.",
+    "problem": "On 26 November 2018 it arrived at almost 20,000 km/h, with under 6 minutes to slow down and land on three legs. A radio message to Earth took more than 8 minutes, so nobody could help.",
+    "source": "Maddock et al. 2020, p. 1 and Table 3, p. 5; Karlgaard et al. 2020, p. 2 and p. 14; Mars 2020 press kit p. 5; JPL milestones"
+  },
   "_notes": [
     "Page numbers are each PDF's own printed page numbers.",
     "Times and altitudes are as flown, from the reconstructed column of Maddock et al. 2020 Table 3 (p. 5). The table gives lander separation as seconds after parachute deploy and touchdown as seconds after lander separation; event times here add them up. The sum (348.1 s) matches the table's 'Duration of EDL' of 348 s.",
@@ -28,6 +35,11 @@
       "short": "JPL milestones",
       "title": "NASA InSight Landing on Mars: Milestones, NASA Jet Propulsion Laboratory, 21 Nov 2018",
       "url": "https://www.jpl.nasa.gov/news/nasa-insight-landing-on-mars-milestones/"
+    },
+    {
+      "short": "Mars 2020 press kit",
+      "title": "Mars 2020 Perseverance Landing Press Kit, NASA/JPL, February 2021",
+      "url": "https://www.jpl.nasa.gov/news/press_kits/mars_2020/download/mars_2020_landing_press_kit.pdf"
     }
   ],
   "site": {
@@ -53,7 +65,9 @@
       "source": "Karlgaard et al. 2020, p. 8 and p. 14; Korzun et al. 2020, Fig. 1, p. 2",
       "note": "Karlgaard p. 14: 'The velocity magnitude at t0 is 5542.2 m/s'; p. 8: t0's coordinates 'correspond to a radius from the center of the planet of 3522.14 km', the entry interface. Korzun Fig. 1: 'Entry: E+0 sec, 125 km*', '*Entry altitude referenced to equatorial radius.'",
       "story": "InSight's capsule meets the atmosphere at 5.5 km/s. Unlike Curiosity and Perseverance it does not steer: it is an unguided, ballistic entry, built on the design of the Phoenix lander.",
-      "story_source": "Karlgaard et al. 2020, p. 2 and p. 14"
+      "story_source": "Karlgaard et al. 2020, p. 2 and p. 14",
+      "caption": "InSight hits the air of Mars, moving more than 5.5 km every second. Its capsule does not steer. It falls, and the air slows it down.",
+      "caption_source": "Karlgaard et al. 2020, p. 2 and p. 14"
     },
     {
       "id": "chute",
@@ -65,7 +79,9 @@
       "source": "Maddock et al. 2020, Table 3, p. 5",
       "note": "Reconstructed 'Time from Entry' 208.4 s, 'Altitude at Deploy' 8.5 km, 'Deploy Mach' 1.5. The table gives no speed in m/s.",
       "story": "The parachute opens 208 s after entry, 9 s earlier and 2.4 km lower than predicted. Braking had peaked harder than expected, at 8.1 times Earth's gravity.",
-      "story_source": "Maddock et al. 2020, Table 3, p. 5"
+      "story_source": "Maddock et al. 2020, Table 3, p. 5",
+      "caption": "The air slowed it harder than expected, at over 8 times Earth's gravity. Now, 8.5 km up, the parachute opens.",
+      "caption_source": "Maddock et al. 2020, Table 3, p. 5; Karlgaard et al. 2020, p. 2"
     },
     {
       "id": "lander-sep",
@@ -77,7 +93,9 @@
       "source": "Maddock et al. 2020, Table 3, p. 5",
       "note": "Reconstructed 'Time from Parachute Deploy' 95.5 s (208.4 + 95.5 = 303.9 s after entry) and 'Altitude at Lander Sep' 1257 m.",
       "story": "1.3 km up, the lander drops out of the back shell and fires its own engines, flying a gravity turn down towards the plain.",
-      "story_source": "Maddock et al. 2020, Table 3, p. 5; Karlgaard et al. 2020, p. 2"
+      "story_source": "Maddock et al. 2020, Table 3, p. 5; Karlgaard et al. 2020, p. 2",
+      "caption": "About 1.3 km up, the lander drops away from its parachute. Now its own engines have to slow it down for the landing.",
+      "caption_source": "Maddock et al. 2020, Table 3, p. 5; Karlgaard et al. 2020, p. 2"
     },
     {
       "id": "constant-velocity",
@@ -87,9 +105,9 @@
       "speed_km_s": 0.0022,
       "verified": false,
       "source": null,
-      "note": "Planned, not reconstructed. JPL milestones: the engines fire 0.5 s after separation, the gravity turn starts 2.5 s later, and 22 s after that InSight 'begins slowing to a constant velocity (from 17 mph to a constant 5 mph, or from 27 kph to 8 kph)'. Time: lander separation (Maddock et al. 2020, Table 3) plus those planned 25 s; Table 3 notes terminal descent ran 4.4 s longer than predicted, so this is good to a few seconds. Speed: 8 kph = 2.2 m/s. Altitude: in none of our sources; about 42 m is 2.2 m/s held for the 19.2 s left to touchdown, so it is illustrative.",
-      "story": "Close to the ground, the lander slows from about 27 km/h to a steady 8 km/h and comes down at that pace, legs first.",
-      "story_source": "JPL milestones"
+      "note": "Planned, not reconstructed. JPL milestones: the engines fire 0.5 s after separation, the gravity turn starts 2.5 s later, and 22 s after that InSight 'begins slowing to a constant velocity (from 17 mph to a constant 5 mph, or from 27 kph to 8 kph)'. Time: lander separation (Maddock et al. 2020, Table 3) plus those planned 25 s; Table 3 notes terminal descent ran 4.4 s longer than predicted, so this is good to a few seconds. Speed: 8 kph = 2.2 m/s. Altitude: no as-flown value (Korzun et al. 2020 Fig. 1 planned 52 m, 16 s before touchdown); about 42 m is 2.2 m/s held for the 19.2 s left to touchdown, so it is illustrative.",
+      "story": "Close to the ground, the plan is to slow from about 27 km/h to a steady 8 km/h and come down at that pace, legs first. The flight papers don't say exactly when this happened.",
+      "story_source": "JPL milestones; Korzun et al. 2020, Fig. 1, p. 2"
     },
     {
       "id": "touchdown",
@@ -101,7 +119,9 @@
       "source": "Maddock et al. 2020, Table 3, p. 5",
       "note": "Reconstructed 'Time from Lander Separation' 44.2 s (303.9 + 44.2 = 348.1 s), matching 'Duration of EDL' 348 s. 'Vertical Velocity' 2.4 m/s (horizontal 0.3 m/s); Karlgaard et al. 2020 p. 14 gives a velocity magnitude of 2.7 m/s. Altitude is 0 by definition.",
       "story": "Touchdown in Elysium Planitia at 2.4 m/s, 348 s after entry: 35.5 s sooner than predicted.",
-      "story_source": "Maddock et al. 2020, Table 3, p. 5; Korzun et al. 2020, p. 1"
+      "story_source": "Maddock et al. 2020, Table 3, p. 5; Korzun et al. 2020, p. 1",
+      "caption": "Three legs touch Mars. InSight has arrived, ready to study the inside of the planet. But Earth doesn't know yet: the signal that the landing even started is still more than 2 minutes away.",
+      "caption_source": "Maddock et al. 2020, p. 1 and Table 3, p. 5; JPL milestones"
     }
   ]
 }

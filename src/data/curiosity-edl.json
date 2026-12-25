@@ -1,7 +1,14 @@
 {
   "mission": "Mars Science Laboratory (Curiosity)",
-  "about": "NASA's rover for Gale Crater, sent to find out whether the area ever offered conditions favourable for life, and for keeping evidence of it. It flew the first guided entry at Mars and was lowered to the ground by a sky crane. Perseverance's rover and landing hardware were built on Curiosity's nine years later, which is why the two landings look almost the same. In this replay Curiosity also borrows Perseverance's rover shape, a simplification.",
+  "about": "NASA's rover for Gale Crater, sent to find out whether the area ever offered conditions favourable for life, and for keeping evidence of it. It flew the first guided entry at Mars and was lowered to the ground by a sky crane. Perseverance's rover and landing hardware were later built on Curiosity's, which is why the two landings look almost the same. In this replay Curiosity also borrows Perseverance's rover shape, a simplification.",
   "about_source": "Press kit p. 25; Way et al. 2013, p. 1; Mars 2020 press kit p. 29",
+  "intro": {
+    "title": "Can rockets lower a rover onto Mars on cords?",
+    "mission": "Could anything ever have lived on Mars? NASA sent Curiosity, a rover the size of a small car, to find out if this place once had what living things need.",
+    "stakes": "The mission cost $2.5 billion. In 1999 another NASA spacecraft, Mars Polar Lander, had tried to land and failed. And Curiosity's way of landing had never been used on Mars.",
+    "problem": "In August 2012 it arrived at over 21,000 km/h, with about 7 minutes to stop. A radio message to Earth took almost 14 minutes, so nobody could help. It had to land itself.",
+    "source": "Press kit p. 6, p. 8, p. 25 and p. 26; Way et al. 2013, p. 1 and p. 5"
+  },
   "_notes": [
     "Page numbers are each PDF's own printed page numbers.",
     "Times, altitudes and speeds are as flown (reconstructed or telemetered), from Way et al. 2013 unless a source says otherwise. Speeds are planet-relative.",
@@ -26,6 +33,11 @@
       "url": "https://www.jpl.nasa.gov/news/press_kits/MSLLanding.pdf"
     },
     {
+      "short": "NASA Photojournal",
+      "title": "Curiosity Spotted on Parachute by Orbiter, NASA Photojournal, 6 Aug 2012",
+      "url": "https://science.nasa.gov/photojournal/curiosity-spotted-on-parachute-by-orbiter/"
+    },
+    {
       "short": "Mars 2020 press kit",
       "title": "Mars 2020 Perseverance Landing Press Kit, NASA/JPL, February 2021",
       "url": "https://www.jpl.nasa.gov/news/press_kits/mars_2020/download/mars_2020_landing_press_kit.pdf"
@@ -47,14 +59,14 @@
     {
       "id": "cruise-sep",
       "label": "Cruise stage separation",
-      "t_s": -540,
+      "t_s": -600,
       "altitude_km": null,
       "speed_km_s": null,
       "verified": true,
-      "source": "Karlgaard et al. 2013, p. 3",
-      "note": "'Entry Interface Point (EIP) ... approximately 540 seconds after cruise stage separation.' Approximate.",
-      "story": "About nine minutes before entry, the capsule lets go of the cruise stage that flew it from Earth.",
-      "story_source": "Karlgaard et al. 2013, p. 3"
+      "source": "Way et al. 2013, p. 4",
+      "note": "'Cruise Stage Separation (CSS) occurred at E-10:00. At E-09:00, referred to as TZERO (t = 0s), the EDL GN&C was activated.' The press kit (p. 26) also has 10 minutes. Karlgaard et al. 2013 p. 3 says approximately 540 s, which is TZERO.",
+      "story": "Ten minutes before entry, the capsule lets go of the cruise stage that flew it from Earth.",
+      "story_source": "Way et al. 2013, p. 4"
     },
     {
       "id": "entry",
@@ -66,7 +78,9 @@
       "source": "Way et al. 2013, p. 1 and p. 5",
       "note": "p. 1: 'entered the Martian atmosphere 125 km above the surface and traveling at 5.845 km/s'. p. 5: 'a planet-relative velocity of 5845.4 m/s', at 'a geocentric radius of 3522.02 km'.",
       "story": "Curiosity's capsule meets the atmosphere 125 km up at 5.8 km/s. It will fly the first guided entry at Mars, steering itself towards Gale Crater.",
-      "story_source": "Way et al. 2013, p. 1 and p. 5"
+      "story_source": "Way et al. 2013, p. 1 and p. 5",
+      "caption": "Curiosity hits the air of Mars, moving more than 5.8 km every second. The rover inside weighs nearly 900 kg. From here, nobody on Earth can help.",
+      "caption_source": "Way et al. 2013, p. 1 and p. 5; Press kit p. 6"
     },
     {
       "id": "guidance",
@@ -78,7 +92,9 @@
       "source": "Way et al. 2013, p. 6",
       "note": "'Range Control began early at the following conditions: t = 585.875 s, V = 5863.599 m/s, hMSL = 58.600 km'. hMSL is not height above the ground, so it is not used.",
       "story": "Guided entry begins. The capsule tilts its lift to steer for range, reversing its bank three times to stay on line. Braking peaks at 12.6 times Earth's gravity.",
-      "story_source": "Way et al. 2013, p. 6 and Table 1, p. 14"
+      "story_source": "Way et al. 2013, p. 6 and Table 1, p. 14",
+      "caption": "No spacecraft had ever steered itself through the air of Mars. Curiosity does, while slowing so hard that everything on board feels over 12 times as heavy as on Earth.",
+      "caption_source": "Way et al. 2013, p. 1, p. 6 and Table 1, p. 14"
     },
     {
       "id": "heading",
@@ -114,7 +130,9 @@
       "source": "Way et al. 2013, p. 8",
       "note": "'Parachute deploy occurred at t = 799.125 s'. 'During parachute descent, the spacecraft decelerated from 406.349 m/s to 78.886 m/s'.",
       "story": "The parachute opens at 406 m/s. Under it the spacecraft sheds 97.5% of its remaining kinetic energy in under two minutes.",
-      "story_source": "Way et al. 2013, p. 8"
+      "story_source": "Way et al. 2013, p. 8",
+      "caption": "The parachute opens while it is still going faster than sound. On the way down, a camera orbiting Mars takes its picture.",
+      "caption_source": "Way et al. 2013, p. 8 and Table 1, p. 15; NASA Photojournal"
     },
     {
       "id": "heatshield",
@@ -125,8 +143,10 @@
       "verified": true,
       "source": "Way et al. 2013, p. 9 and Table 1, p. 16",
       "note": "Printed as 'Heatshield jettison occurred at t = 7818.875 s', an evident typo for 818.875 s: Table 1's times in GN&C modes 16 and 17 after parachute deploy (10.016 s and 9.734 s) give 799.125 + 10.016 + 9.734 = 818.875 s.",
-      "story": "The heat shield is jettisoned. The rover's descent camera caught it falling away about 3 s later, some 16 m below.",
-      "story_source": "Way et al. 2013, p. 9"
+      "story": "The heat shield is jettisoned. The rover's descent camera caught it falling away about 3 s later, about 16 m away.",
+      "story_source": "Way et al. 2013, p. 9",
+      "caption": "The heat shield falls away. About 3 seconds later, a camera on the rover takes a photo of it dropping.",
+      "caption_source": "Way et al. 2013, p. 9"
     },
     {
       "id": "radar",
@@ -150,7 +170,9 @@
       "source": "Way et al. 2013, p. 8, p. 11 and Table 1, p. 16",
       "note": "p. 11: 'Backshell Separation occurred at t = 915.921875 s'. p. 8: decelerated under the parachute 'to 78.886 m/s'. Table 1: 'Backshell Sep. Altitude' 1674 m (as flown), in the powered descent rows.",
       "story": "1.7 km up and still falling at 79 m/s, the descent stage drops free of the back shell and parachute. Its eight throttleable rockets take over.",
-      "story_source": "Way et al. 2013, p. 8, p. 11 and Table 1, p. 16; Karlgaard et al. 2013, p. 3"
+      "story_source": "Way et al. 2013, p. 8, p. 11 and Table 1, p. 16; Karlgaard et al. 2013, p. 3",
+      "caption": "The parachute is not enough. The ground is 1.7 km away, and it is still going over 280 km/h. It lets go of the parachute, and eight rocket engines start.",
+      "caption_source": "Way et al. 2013, p. 8, p. 11 and Table 1, p. 16; Press kit p. 28"
     },
     {
       "id": "constant-velocity",
@@ -162,7 +184,7 @@
       "source": null,
       "note": "Altitude: Table 1 'Const. Vel. Accordian Start Alt.' 248 m, as flown (p. 16). Speed: p. 11, the powered approach 'achieved a 32 m/s constant vertical velocity'. Time derived, not stated: 3.3 s before braking starts (248 − 142.7 m at 32 m/s), counted back from the sky crane time below.",
       "story": "About 250 m up, the descent stage has steered some 300 m sideways, away from where the back shell will fall, and is coming straight down at a steady 32 m/s.",
-      "story_source": "Way et al. 2013, p. 11 and Table 1, p. 16"
+      "story_source": "Way et al. 2013, p. 11 and Table 1, p. 16; Karlgaard et al. 2013, p. 3"
     },
     {
       "id": "constant-decel",
@@ -173,7 +195,7 @@
       "verified": false,
       "source": null,
       "note": "Altitude: Table 1 'Const. Decel. Start Alt.' 142.7 m, as flown (p. 16). Speed: still 32 m/s (p. 11). Time derived, not stated: 7.4 s before the sky crane, braking evenly from 32 m/s to 0.77 m/s over 142.7 − 21.5 = 121.2 m.",
-      "story": "At 143 m the engines brake evenly, from 32 m/s down to walking pace: 0.75 m/s.",
+      "story": "At 143 m the engines brake evenly, from 32 m/s down to 0.75 m/s.",
       "story_source": "Way et al. 2013, p. 11 and Table 1, p. 16"
     },
     {
@@ -186,7 +208,9 @@
       "source": null,
       "note": "Altitude: Table 1 'Rover Separation Altitude' 21.5 m; speed: 'Vel. at Rover Separation' 0.77 m/s (both as flown, p. 16). Time derived, not stated: touchdown minus the press kit's 'about 12 seconds to go before touchdown' at rover separation (Press kit p. 28, a pre-landing figure).",
       "story": "About 21 m up, four of the eight engines shut off and nylon cords lower the rover beneath the descent stage, which keeps coming down at 0.75 m/s.",
-      "story_source": "Press kit p. 28; Way et al. 2013, Table 1, p. 16"
+      "story_source": "Press kit p. 28; Way et al. 2013, Table 1, p. 16",
+      "caption": "Now the part never done before on Mars. About 21 m up, the rockets lower the rover on cords, like a crane.",
+      "caption_source": "Way et al. 2013, p. 1 and Table 1, p. 16; Press kit p. 28"
     },
     {
       "id": "touchdown",
@@ -198,7 +222,9 @@
       "source": null,
       "note": "Time derived, not stated: back shell separation (915.92 s after TZERO, p. 11) plus Table 1's 'Powered Descent Duration' of 55.6 s (p. 16), taking powered descent to run from back shell separation to touchdown as p. 11 describes. Speed: Table 1's 'TD Vertical Velocity' 0.6 m/s (horizontal 0.12 m/s). Altitude is 0 by definition.",
       "story": "Lowered by sky crane from 21.5 m up, the rover touches down at 0.6 m/s in Gale Crater, 2.4 km from its target.",
-      "story_source": "Way et al. 2013, p. 12 and Table 1, p. 16"
+      "story_source": "Way et al. 2013, p. 12 and Table 1, p. 16",
+      "caption": "The wheels touch Mars, gently, 2.4 km from the target. The new way of landing worked. But Earth doesn't know yet: the signal that the landing even started is still more than 6 minutes away.",
+      "caption_source": "Way et al. 2013, p. 1, p. 12 and Table 1, p. 16; Press kit p. 6"
     }
   ]
 }

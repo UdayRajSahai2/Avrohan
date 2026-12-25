@@ -2,6 +2,7 @@
 // card and event list. Owns the replay clock in `app`.
 import { MARS_RADIUS_KM } from "../scene/mars";
 import { type CameraView } from "../scene/scene";
+import { guideBeats, guidedRate } from "../timeline/guide";
 import { formatAltitude, formatDuration, formatElapsed, formatSpeed, speakElapsed } from "../timeline/format";
 import { adjacentEventTime, altitudeKmAt, currentEventIndex, flightAt, speedKmSAt } from "../timeline/timeline";
 import { announce, byId, narrow, sourceLink } from "./dom";
@@ -23,6 +24,15 @@ const infoSite = byId<HTMLSpanElement>("info-site");
 const aboutTitle = byId<HTMLElement>("about-title");
 const aboutText = byId<HTMLParagraphElement>("about-text");
 const aboutSource = byId<HTMLParagraphElement>("about-source");
+const hud = byId<HTMLElement>("hud");
+const mainNav = byId<HTMLElement>("main-nav");
+const viewsPanel = byId<HTMLFieldSetElement>("views");
+const captionPanel = byId<HTMLElement>("caption");
+const captionTitle = byId<HTMLParagraphElement>("caption-title");
+const captionText = byId<HTMLParagraphElement>("caption-text");
+const captionSource = byId<HTMLParagraphElement>("caption-source");
+const captionRate = byId<HTMLParagraphElement>("caption-rate");
+const captionGame = byId<HTMLButtonElement>("caption-game");
 const viewNote = byId<HTMLParagraphElement>("view-note");
 export const missionLinks = [...document.querySelectorAll<HTMLAnchorElement>("#missions a")];
 
@@ -30,18 +40,21 @@ export const missionLinks = [...document.querySelectorAll<HTMLAnchorElement>("#m
 // used for what Earth has heard so far.
 let shown = app.events.filter((e) => e.t_s >= T_START_S);
 let items: HTMLLIElement[] = [];
+let beats = guideBeats(app.events);
 
 // What was last written, so the frame loop writes only on change.
 let shownText = "";
 let textTS = Number.NaN;
 let shownSecond = Number.NaN;
 let shownPhase = -2;
+let shownBeat = -2;
 
 /** Makes the next frame rewrite the readout, clock and story (after a layout or landing change). */
 export function refreshReplayText() {
   textTS = Number.NaN;
   shownSecond = Number.NaN;
   shownPhase = -2;
+  shownBeat = -2;
 }
 
 /** Credits, title, mission switch and event list for the landing on show. */
@@ -62,6 +75,7 @@ export function showLandingText() {
   mission.sources.forEach((s, i) => dataCredit.append(i === 0 ? " " : "; ", sourceLink(s)));
 
   shown = app.events.filter((e) => e.t_s >= T_START_S);
+  beats = guideBeats(app.events);
   items = shown.map((e) => {
     const li = document.createElement("li");
     const button = document.createElement("button");
@@ -96,6 +110,42 @@ function togglePlay() {
   setPlaying(!app.playing);
 }
 
+/**
+ * In the guided replay the picture is raised, so the vehicle sits between the caption and
+ * what is above it: the top bar, or on phones the camera switch.
+ */
+export function updateCaptionLift() {
+  if (app.gameOn) return;
+  if (!app.guided) {
+    app.scene.setFrameLift(0);
+    return;
+  }
+  const h = window.innerHeight;
+  const views = viewsPanel.getBoundingClientRect();
+  const topPx = views.width > window.innerWidth / 2 ? views.bottom : mainNav.getBoundingClientRect().bottom;
+  const middlePx = (topPx + captionPanel.getBoundingClientRect().top) / 2;
+  app.scene.setFrameLift(Math.max(0, Math.min(h / 2 - middlePx, h * 0.3)));
+}
+
+/** Turns the guided replay (captions, speed set by reading time) on or off. */
+function setGuided(on: boolean) {
+  app.guided = on;
+  hud.classList.toggle("guided", on);
+  updateCaptionLift();
+  shownBeat = -2;
+}
+/** Checks a choice in the speed switch, as if the visitor had pressed it. */
+function pickSpeed(value: "guided" | "1") {
+  document.querySelector<HTMLInputElement>(`input[name="speed"][value="${value}"]`)?.click();
+}
+/** Plays the landing on show from entry, guided. */
+export function playGuided() {
+  pickSpeed("guided");
+  seek(T_START_S);
+  setPlaying(true);
+  play.focus();
+}
+
 // Camera views. Each note says what the viewpoint is, so an invented one is never mistaken for footage.
 const VIEW_NOTES: Record<CameraView, string> = {
   chase: "Following just behind the vehicle.",
@@ -109,8 +159,8 @@ function showView(next: CameraView) {
   viewNote.textContent = VIEW_NOTES[next];
 }
 
-/** Wires the replay's controls and keys. `isBusy` says when another part (a dialog, the game) has the keys. */
-export function initReplay(isBusy: () => boolean) {
+/** Wires the replay's controls and keys. `isBusy` says when another part (a dialog, the game) has the keys; `openGame` starts Land it yourself. */
+export function initReplay(isBusy: () => boolean, openGame: () => void) {
   document.querySelectorAll<HTMLInputElement>('input[name="view"]').forEach((input) => {
     input.addEventListener("change", () => {
       if (input.checked && isView(input.value)) showView(input.value);
@@ -118,12 +168,20 @@ export function initReplay(isBusy: () => boolean) {
   });
   showView("chase");
   play.addEventListener("click", togglePlay);
+  captionGame.addEventListener("click", openGame);
+  // Closing the story leaves the landing where it is, at real speed; "Guided" brings it back.
+  byId<HTMLButtonElement>("caption-close").addEventListener("click", () => {
+    pickSpeed("1");
+    play.focus();
+  });
   scrub.addEventListener("input", () => {
     app.tS = T_START_S + (Number(scrub.value) / SCRUB_STEPS) * (app.tEndS - T_START_S);
   });
   document.querySelectorAll<HTMLInputElement>('input[name="speed"]').forEach((input) => {
     input.addEventListener("change", () => {
-      if (input.checked) app.rate = Number(input.value);
+      if (!input.checked) return;
+      setGuided(input.value === "guided");
+      if (!app.guided) app.rate = Number(input.value);
     });
   });
   // Switch readout form when the layout does (rotating a phone, resizing a window).
@@ -193,10 +251,30 @@ function compactReadoutText(current: MissionEvent | undefined, alt: number | nul
   return lines.join("\n");
 }
 
+/** The guided replay's caption: rewritten only when the story moves on. */
+function showCaption(tS: number) {
+  const beat = currentEventIndex(beats, tS);
+  if (beat === shownBeat) return;
+  const b = beats[beat];
+  if (!b) return;
+  const when = b.t_s === 0 ? "the landing begins" : `${b.verified ? "" : "about "}${formatDuration(b.t_s)} after entry`;
+  captionTitle.textContent = `${b.label} · ${when}`;
+  captionText.textContent = b.caption;
+  captionSource.textContent = `Source: ${b.caption_source}`;
+  const last = beat === beats.length - 1;
+  const rate = guidedRate(beats, tS);
+  captionRate.textContent = rate === 1 ? "Playing at real speed" : `Playing ${rate}× faster than it happened`;
+  captionRate.hidden = last;
+  captionGame.hidden = !last;
+  updateCaptionLift();
+  announce(`${b.label}. ${b.caption}`);
+  shownBeat = beat;
+}
+
 /** One replay frame: advance the clock, draw the scene, and update the text that changed. */
 export function replayFrame(dtS: number) {
   if (app.playing) {
-    app.tS = Math.min(app.tS + dtS * app.rate, app.tEndS);
+    app.tS = Math.min(app.tS + dtS * (app.guided ? guidedRate(beats, app.tS) : app.rate), app.tEndS);
     if (app.tS >= app.tEndS) setPlaying(false, "Replay");
     syncScrub();
   }
@@ -222,7 +300,7 @@ export function replayFrame(dtS: number) {
       else li.removeAttribute("aria-current");
     });
     const event = shown[phase];
-    if (event && shownPhase !== -2) announce(`${event.label}, ${speakElapsed(event.t_s)}`);
+    if (event && shownPhase !== -2 && !app.guided) announce(`${event.label}, ${speakElapsed(event.t_s)}`);
     storyTitle.textContent = event ? `${event.label} · ${formatElapsed(event.t_s)}` : "";
     storyText.textContent = event?.story ?? "";
     storySource.textContent = event?.story_source ? `Source: ${event.story_source}` : "";
@@ -230,6 +308,8 @@ export function replayFrame(dtS: number) {
     if (list.scrollWidth > list.clientWidth) items[phase]?.scrollIntoView({ block: "nearest", inline: "nearest" });
     shownPhase = phase;
   }
+
+  if (app.guided) showCaption(tS);
 
   const second = Math.floor(tS);
   if (second !== shownSecond) {

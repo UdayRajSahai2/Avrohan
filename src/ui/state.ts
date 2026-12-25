@@ -37,6 +37,8 @@ export const app: {
   playing: boolean;
   /** Replay seconds per real second. 1 is real time. */
   rate: number;
+  /** The guided replay: captions on, and the speed set by their reading time instead of `rate`. */
+  guided: boolean;
   /** The replay's camera; the game always uses the side view. */
   view: CameraView;
   scene: DescentScene;
@@ -53,6 +55,7 @@ export const app: {
   tS: T_START_S,
   playing: false,
   rate: 1,
+  guided: false,
   view: "chase",
   scene: NO_SCENE,
   canvas: byId<HTMLCanvasElement>("scene"),

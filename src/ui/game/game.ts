@@ -58,7 +58,7 @@ import {
 } from "./panel";
 import { levelUnlocked, progress, saveMuted, saveProgress, storedMuted } from "./progress";
 import { GAME_LIGHT_S, GAME_MISSION, GAME_WARP, type PilotRun, type PrologueRun, safeFallMS, warpNow } from "./run";
-import { capitalise, COACH_NOTE, crashReason, gradeText, metres, pilotHint, spotText, STAGE_LABEL, STEP_NAME, stars, tipFor } from "./text";
+import { capitalise, COACH_NOTE, comparedWith, crashReason, gradeText, metres, pilotHint, spotText, STAGE_LABEL, STEP_NAME, stars, tipFor } from "./text";
 
 const hud = byId<HTMLElement>("hud");
 const mainNav = byId<HTMLElement>("main-nav");
@@ -307,8 +307,8 @@ function startLevel(index: number, brief = true) {
     [
       `Parachute: when you open it decides where you come down. The green moment is ${m.name}'s own (${m.stagingSource}).`,
       m.camera
-        ? `Heat shield: drop it about ${heatShieldAfterS} s after the parachute, as ${m.name} did, so the landing camera can see. The camera works from 4.2 to 2.2 km up and needs 5 s to find the spot (press kit p. 21–22).`
-        : `Heat shield: drop it about ${heatShieldAfterS} s after the parachute, as ${m.name} did. ${m.name} had no landing camera, so the spot shows from the start.`,
+        ? `Heat shield: drop it about ${heatShieldAfterS} s after the parachute, as ${m.name} did, so the landing camera can see. The camera was built to work from about 4.2 to 2.2 km up and needs 5 s to find the spot (press kit p. 21–22).`
+        : `Heat shield: drop it about ${heatShieldAfterS} s after the parachute, as ${m.heatShieldPlanned ? `planned for ${m.name}` : `${m.name} did`}. ${m.name} had no camera to guide it to a spot, so in the game the spot shows from the start.`,
       `Cut loose: near ${(m.cutLooseM / 1000).toFixed(1)} km up, as ${m.name} did (${m.cutLooseSource})${m.camera ? ", after the camera's fix" : ""}.`,
       level.autoBrake
         ? "Then the engines brake by themselves (auto-brake, a game rule). Hold → or ← to fly towards the ring; let go and the flight computer stops the drift."
@@ -362,7 +362,7 @@ function stageNow() {
   const did = stagePilot(run.pilot);
   if (did === null) return;
   const grade = run.pilot.grades[did];
-  const text = grade ? gradeText(grade, run.pilot.mission.name) : "";
+  const text = grade ? gradeText(grade, comparedWith(run.pilot.mission, did)) : "";
   const good = grade?.grade === "perfect" || grade?.grade === "good";
   sound.cue(grade?.grade === "perfect" ? "star" : good ? "stage" : "warn");
   run.feedback = { text, tone: good ? "good" : "bad", untilMs: nowMs + FEEDBACK_MS };
@@ -492,14 +492,14 @@ function finishPrologue(r: PrologueRun) {
       title: "Crashed: from Earth, it always does",
       stars: null,
       stats: [
-        ["Hit the ground", score.impactSpeedMS === null ? "—" : formatSpeed(score.impactSpeedMS / 1000)],
+        ["Hit the ground (model)", score.impactSpeedMS === null ? "—" : formatSpeed(score.impactSpeedMS / 1000)],
         ["Signal delay", `${formatDuration(GAME_LIGHT_S)} each way`],
         ["First command arrives", arrivalS === null ? "never sent" : formatElapsed(arrivalS)],
       ],
       grades: [],
       tip: "The landing is over before your first command arrives. That's why it flies itself. Now fly it on board.",
       lines: [
-        `No command arrived in time, so Perseverance fell in its aeroshell and hit the ground at ${formatElapsed(score.touchdownS ?? 0)}${impact} (model).`,
+        `No command arrived in time, so in our model Perseverance falls in its capsule and hits the ground at ${formatElapsed(score.touchdownS ?? 0)}${impact}. The real one landed itself.`,
         arrivalS === null
           ? `None could have helped: the round trip is ${formatDuration(2 * GAME_LIGHT_S)}, and the whole landing takes about seven minutes (press kit p. 18).`
           : `Your first command reaches Mars at ${formatElapsed(arrivalS)}, ${formatDuration(arrivalS - (score.touchdownS ?? 0))} after the crash.`,
@@ -528,12 +528,12 @@ function finishPilot(r: PilotRun) {
   }
   const m = p.mission;
   const safe = m.touchdown;
-  const real = (t: number | null) => formatElapsed(t ?? 0);
+  const real = (t: number | null) => `E+${(t ?? 0).toFixed(1)} s`;
   const order = ["parachute", "heat-shield", "back-shell"] as const;
   const grades = order.map((a) => ({ step: STEP_NAME[a], grade: p.grades[a]?.grade ?? null }));
   const steps = order.map((a) => {
     const g = p.grades[a];
-    return `${STEP_NAME[a]}: ${g ? gradeText(g, m.name) : "never"}`;
+    return `${STEP_NAME[a]}: ${g ? gradeText(g, comparedWith(m, a)) : "never"}`;
   });
   const staging = `Timing. ${steps.join(". ")}. ${m.name}: ${real(m.real.parachuteS)}, ${real(m.real.heatShieldS)} and ${real(m.real.backShellS)} (${m.stagingSource}), cutting loose about ${(m.cutLooseM / 1000).toFixed(1)} km up (${m.cutLooseSource}).`;
   const limits = `Safe touchdown here: under ${safe.safeDescentMS} m/s down and ${safe.safeDriftMS} m/s sideways (${safe.limitsSource ? `${m.name}'s requirement, ${safe.limitsSource}` : "game rules"}).`;
@@ -595,7 +595,7 @@ export function gameFrame(dtS: number) {
   else pilotFrame(run, dtS);
 }
 
-function openGame() {
+export function openGame() {
   pause();
   app.gameOn = true;
   // Side on, the direction of travel is to the right of the screen, so → moves the vehicle right.

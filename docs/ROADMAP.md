@@ -62,6 +62,13 @@ Turns the replay into something a video can't be: the visitor makes the landing'
 - [x] Everything that comes from the model, not a source, is labelled "(model)"; the replay of the real flight stays as it is.
 - [ ] Measure the game's frame rate on the GTX 1050 laptop (it draws the same scene as the replay).
 
+## M6: First-visit clarity (approved 2026-12-25)
+First visitors said they couldn't tell what the site is. See the facts' sources in [data-sources.md](data-sources.md).
+- [x] An intro window on the first visit: the mission, the stakes and the problem in plain words, with "Watch how it landed" and "Try landing it yourself". "What is this?" in the top bar brings it back.
+- [x] A guided replay ("Guided" in the speed switch): a sourced caption per key moment, in plain words, with the speed set so each can be read. The × in its corner leaves it at any time.
+- [ ] Show it to two or three people for ten seconds and ask what the site does.
+- [ ] Optional narration of the captions, off until asked for.
+
 ## Later
 - Chandrayaan-3 lunar landing.
 - Link from Kaksha's Beyond Earth page.

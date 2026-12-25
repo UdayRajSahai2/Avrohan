@@ -21,6 +21,9 @@ export interface EdlEvent extends TrackPoint {
   story?: string;
   /** Where the facts in the story come from; starts with a listed source. */
   story_source?: string;
+  /** The guided replay's line for this event, and its source. Events without one pass silently. */
+  caption?: string;
+  caption_source?: string;
 }
 
 /** Index of the latest event at or before tS, or -1 if none has happened yet. */

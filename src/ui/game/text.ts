@@ -2,6 +2,7 @@
 import { type Action } from "../../flight/game";
 import {
   GAME_RULES,
+  type GameMission,
   type Grade,
   type Level,
   nextStaging,
@@ -35,6 +36,9 @@ export function spotText(downrangeKm: number, radiusM: number): string {
   return aheadKm > 0 ? `${metres(aheadKm)} ahead` : `${metres(-aheadKm)} behind`;
 }
 
+/** What a press is compared with: the real flight, or its plan where only that is published. */
+export const comparedWith = (m: GameMission, action: Action) => (action === "heat-shield" && m.heatShieldPlanned ? `${m.name}'s plan` : m.name);
+
 /** "Perfect! 0.4 s after Perseverance" and the like: how a press compares with the real flight. */
 export function gradeText(g: StagingGrade, name: string): string {
   if (g.grade === "blind") return "Blind: no camera fix yet, so you won't see the spot.";
@@ -65,7 +69,7 @@ export function tipFor(p: PilotState, level: Level, score: PilotScore): string |
 
 /** Why it crashed, in a short line. */
 export function crashReason(p: PilotState): string {
-  if (p.parachuteS === null) return "No parachute: the air is too thin to slow you without it.";
+  if (p.parachuteS === null) return "No parachute: the thin air alone can't slow you enough.";
   if (p.backShellS === null) return "Never cut loose: the parachute alone lands far too fast.";
   if (p.fuelLeftMS <= 0) return "Out of fuel before the ground.";
   const td = p.touchdown;
@@ -84,8 +88,8 @@ export function pilotHint(r: PilotRun, tooFast: boolean, drifting: boolean): str
   if (next === "parachute") return `${r.level.brief} Space opens the parachute: when you open it decides where you land. The green moment is ${m.name}'s own (${m.stagingSource}).`;
   if (next === "heat-shield") {
     return m.camera
-      ? "Space drops the heat shield so the landing camera can see. It works from 4.2 to 2.2 km up and needs 5 s for its first fix (press kit p. 21–22)."
-      : `Space drops the heat shield, as long after the parachute as ${m.name}'s.`;
+      ? "Space drops the heat shield so the landing camera can see. It was built to work from about 4.2 to 2.2 km up and needs 5 s for its first fix (press kit p. 21–22)."
+      : `Space drops the heat shield, as long after the parachute as ${m.heatShieldPlanned ? `planned for ${m.name}` : `${m.name}'s`}.`;
   }
   if (next === "back-shell") {
     const real = `${m.name} cut loose about ${(m.cutLooseM / 1000).toFixed(1)} km up (${m.cutLooseSource}).`;

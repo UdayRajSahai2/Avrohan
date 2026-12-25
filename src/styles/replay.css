@@ -36,6 +36,37 @@
 #story-text { margin: 0; }
 #story .credit { margin-top: var(--space-4); color: var(--muted); }
 
+/* Guided replay: one caption across the bottom of the view, in place of the story card. */
+#caption { grid-area: 3 / 1 / 4 / -1; justify-self: center; align-self: end; width: min(44rem, 100%); }
+#hud:not(.guided) #caption, .game-on #caption, .guided #story { display: none; }
+#caption p { margin: 0; }
+#caption-close { margin: 0 calc(-1 * var(--space-4)) var(--space-2) var(--space-6); }
+#caption-title { color: var(--accent); font-size: var(--text-sm); font-weight: var(--weight-bold); }
+#caption #caption-text { margin-block: var(--space-3) var(--space-4); font-size: var(--text-lg); line-height: var(--leading-normal); }
+.caption-foot { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: var(--space-2) var(--space-8); color: var(--muted); }
+#caption-source { flex: 1 1 18rem; }
+
+/* Intro window: opens on the first visit. */
+#intro {
+  width: min(38rem, calc(100% - 2rem)); max-height: calc(100% - 2rem); padding: var(--space-12);
+  color: var(--ink); background: var(--dialog); border: var(--border) var(--line-strong); border-radius: var(--radius);
+}
+#intro::backdrop { background: var(--surface-scrim); }
+#intro-close { margin: 0 0 var(--space-4) var(--space-8); }
+.intro-kicker { margin: 0; color: var(--accent); font-size: var(--text-sm); }
+#intro h2 { clear: both; margin: var(--space-6) 0; font-size: var(--text-3xl); line-height: var(--leading-tight); }
+#intro h3 { margin: var(--space-6) 0 var(--space-1); color: var(--accent); font-size: var(--text-sm); }
+#intro h3 + p { margin: 0; font-size: var(--text-md); line-height: var(--leading-normal); }
+/* The choices stay in view when the text has to scroll. */
+.intro-actions {
+  position: sticky; bottom: calc(-1 * var(--space-12)); display: flex; flex-wrap: wrap; gap: var(--space-4) var(--space-6);
+  margin-top: var(--space-6); padding-block: var(--space-6); background: var(--dialog);
+}
+.intro-actions button { min-height: var(--touch-min); font-size: var(--text-md); }
+#intro .credit { color: var(--muted); }
+/* The game runs under its own controls. */
+.game-on #intro-open { display: none; }
+
 /* Timeline. */
 #timeline {
   grid-area: timeline; padding-block: var(--space-6) var(--space-5);
@@ -92,6 +123,8 @@
 /* Short screens: tighter cards that scroll inside themselves. */
 @media (max-height: 32rem) {
   #views { padding: var(--space-3) var(--space-4); }
+  #caption { padding: var(--space-2) var(--space-6); }
+  #caption #caption-text { margin-block: var(--space-1); font-size: var(--text-xs); line-height: var(--leading-snug); }
   #views legend { position: absolute; width: 1px; height: 1px; padding: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
   #view-note, .info-hint, .story-hint { display: none; }
   #readout { padding: var(--space-3) var(--space-6); font-size: var(--text-xs); line-height: var(--leading-snug); }
@@ -105,6 +138,12 @@
 
 /* Phones: one column; the event list scrolls sideways. */
 @media (max-width: 40rem) {
+  #caption { grid-area: story; padding: var(--space-4) var(--space-6); }
+  .guided #view-note { display: none; }
+  #caption #caption-text { font-size: var(--text-md); line-height: var(--leading-snug); }
+  #intro { padding: var(--space-8); }
+  #intro h2 { font-size: var(--text-2xl); }
+  .intro-actions { bottom: calc(-1 * var(--space-8)); padding-block: var(--space-4); }
   #readout { padding: var(--space-4) var(--space-6); font-size: var(--text-2xs); line-height: var(--leading-snug); }
   #readout-text { white-space: pre-wrap; }
   /* Open, the readout scrolls inside itself, so it never pushes the timeline off screen. */
@@ -135,6 +174,9 @@
 /* Small phones (an iPhone SE): drop the hint lines and the camera note, so the vehicle
    isn't hidden behind the cards. The cards still open on a tap. */
 @media (max-width: 40rem) and (max-height: 42rem) {
+  /* The guided replay needs only its caption and the timeline. */
+  .guided #readout, .guided #views { display: none; }
+  #caption #caption-text { font-size: var(--text-xs); }
   .info-hint, .story-hint, #view-note { display: none; }
   .info-body { max-height: 22dvh; }
   #story[open] { max-height: 7.5rem; }

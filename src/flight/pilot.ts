@@ -80,6 +80,8 @@ export interface GameMission {
   cutLooseSource: string;
   /** Where the real staging times come from (heat shield included). */
   stagingSource: string;
+  /** True when only the planned heat shield time is published, so the page never says it happened then. */
+  heatShieldPlanned: boolean;
   /** Perseverance's landing camera (press kit p. 21–22); without one the spot is known from the start. */
   camera: boolean;
   touchdown: Touchdown;
@@ -102,9 +104,10 @@ export const PERSEVERANCE_GAME: GameMission = {
   air: PERSEVERANCE_AIR,
   vehicle: PERSEVERANCE_DESCENT,
   real: PERSEVERANCE_REAL_DECISIONS,
-  cutLooseM: 2100,
-  cutLooseSource: "press kit p. 22",
-  stagingSource: "Way et al. 2022, Fig. 1",
+  cutLooseM: 2161,
+  cutLooseSource: "Way et al. 2022, Table 7",
+  stagingSource: "Way et al. 2022, Table 7",
+  heatShieldPlanned: false,
   camera: true,
   // Press kit p. 23: the sky crane starts "65 feet (20 meters)" up and lowers the rover "25 feet (7.6 meters)".
   touchdown: { ...ROVER_TOUCHDOWN, skyCrane: { startM: 20, cordM: 7.6 } },
@@ -122,6 +125,7 @@ export const CURIOSITY_GAME: GameMission = {
   cutLooseM: 1674,
   cutLooseSource: "Way et al. 2013, Table 1",
   stagingSource: "Way et al. 2013, p. 8–11",
+  heatShieldPlanned: false,
   camera: false,
   // Way et al. 2013 Table 1: rover separation 21.5 m up. The cords are Perseverance's 7.6 m (same design).
   touchdown: { ...ROVER_TOUCHDOWN, skyCrane: { startM: 21.5, cordM: 7.6 } },
@@ -139,6 +143,7 @@ export const INSIGHT_GAME: GameMission = {
   cutLooseM: 1257,
   cutLooseSource: "Maddock et al. 2020, Table 3",
   stagingSource: "Maddock et al. 2020, Table 3; heat shield planned, Korzun et al. 2020, Fig. 1",
+  heatShieldPlanned: true,
   camera: false,
   // Maddock et al. 2020, Table 1 (p. 2), touchdown requirements: vertical "< 3.4" m/s, horizontal "< 1.4" m/s.
   touchdown: { safeDescentMS: 3.4, safeDriftMS: 1.4, limitsSource: "Maddock et al. 2020, Table 1", threeStarDescentMS: 2.5, skyCrane: null },
@@ -174,8 +179,8 @@ export const LEVELS: readonly Level[] = [
   { id: "gusty", name: "Gusty Jezero", brief: "Gusts push you sideways near the ground. The timing bar shows only near each moment.", fuelShare: 1.35, gustMS2: 0.9, coach: "near", spotRadiusM: 80, autoBrake: false, mission: PERSEVERANCE_GAME, requires: "spot" },
   { id: "thin", name: "Thin margins", brief: "Little fuel to spare. Hovering empties the tanks.", fuelShare: 1.3, gustMS2: 0.4, coach: "near", spotRadiusM: 80, autoBrake: false, mission: PERSEVERANCE_GAME, requires: "gusty" },
   { id: "expert", name: "Delta edge", brief: "Strong gusts, little fuel, a 40 m spot, and no timing bar.", fuelShare: 1.38, gustMS2: 1.4, coach: "none", spotRadiusM: 40, autoBrake: false, mission: PERSEVERANCE_GAME, requires: "thin" },
-  { id: "curiosity", name: "Curiosity · Gale Crater", brief: "Curiosity, 2012: the same sky crane, but no landing camera. The spot shows from the start. You brake.", fuelShare: 1.4, gustMS2: 0.4, coach: "full", spotRadiusM: 80, autoBrake: false, mission: CURIOSITY_GAME, requires: "first" },
-  { id: "insight", name: "InSight · Elysium Planitia", brief: "InSight, 2018: a lander on three legs with weaker engines. Its legs take up to 3.4 m/s. You brake.", fuelShare: 1.5, gustMS2: 0.3, coach: "full", spotRadiusM: 100, autoBrake: false, mission: INSIGHT_GAME, requires: "first" },
+  { id: "curiosity", name: "Curiosity · Gale Crater", brief: "Curiosity, 2012: also lowered by a sky crane, but with no camera to guide it. The spot shows from the start. You brake.", fuelShare: 1.4, gustMS2: 0.4, coach: "full", spotRadiusM: 80, autoBrake: false, mission: CURIOSITY_GAME, requires: "first" },
+  { id: "insight", name: "InSight · Elysium Planitia", brief: "InSight, 2018: a lander on three legs. It must touch down under 3.4 m/s. In the game its engines are weaker. You brake.", fuelShare: 1.5, gustMS2: 0.3, coach: "full", spotRadiusM: 100, autoBrake: false, mission: INSIGHT_GAME, requires: "first" },
 ];
 
 /** The model's engine work with the real timing: the yardstick for each level's fuel. */
@@ -261,7 +266,7 @@ export function nextStaging(s: PilotState): Action | null {
 // - Parachute: the real deploy time. Before it the descent is the same every try, so the
 //   same time gives the same place.
 // - Heat shield: as long after the parachute as the real one.
-// - Cut loose: at the real height (Perseverance: about 2.1 km, press kit p. 22), and with
+// - Cut loose: at the real height (Perseverance: 2,161 m, Way et al. 2022 Table 7), and with
 //   Perseverance only after the landing camera's fix.
 // How far off still counts as perfect or good is a game rule.
 

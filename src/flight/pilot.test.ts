@@ -253,7 +253,7 @@ describe("coach", () => {
     stagePilot(s);
     const cut = stagingCue(s);
     expect(cut).toMatchObject({ action: "back-shell", unit: "m" });
-    expect(cut?.remaining).toBeCloseTo(s.altitudeKm * 1000 - 2100, 5);
+    expect(cut?.remaining).toBeCloseTo(s.altitudeKm * 1000 - 2161, 5);
     stagePilot(s);
     expect(stagingCue(s)).toBeNull();
   });

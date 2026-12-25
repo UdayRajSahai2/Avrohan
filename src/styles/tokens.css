@@ -104,6 +104,7 @@
 
   /* Sizes of things you press (WCAG 2.2 target sizes). */
   --control-min: 24px;
+  --control-close: 32px;
   --touch-min: 44px;
   --touch-big: 56px;
 

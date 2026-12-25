@@ -145,12 +145,15 @@ src/
     state.ts          #   what is on show (landing, scene, replay clock, game on or off)
     stage.ts          #   the 3D view and openLanding(), the one place the landing changes
     replay.ts         #   play, pause, scrub, readout, story, event list; owns the replay clock
+    intro.ts          #   the first-visit window ("What is this?")
+    storage.ts        #   values kept in this browser (localStorage)
     compare-dialog.ts #   the comparison chart and table (M4)
     game/             #   Land it yourself: game.ts (controller, keys, touch), coach.ts, hud.ts, panel.ts
                       #   (briefing and result), text.ts (words, tips), run.ts (types, shared rules), progress.ts
   data/               # one JSON file per landing (perseverance, curiosity, insight), every event with verified + source
   timeline/           # WHAT happened WHEN: event types, current phase, interpolated altitude
                       # pure: no DOM, no three.js, no clock, no network
+                      # guide.ts: the guided replay's captions and speed
   flight/             # WHAT IF: the M5 descent model (ADR 0001); decisions in, a modelled descent out
                       # pure, like timeline/; imports nothing from this repo
                       # descent.ts (model), game.ts (prologue, camera rule), pilot.ts (hand-flown game, labelled game rules)

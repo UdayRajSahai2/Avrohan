@@ -1,5 +1,6 @@
 // Progress and the sound setting, kept in this browser only (nothing is sent anywhere).
 import { LEVELS } from "../../flight/pilot";
+import { readStored, writeStored } from "../storage";
 
 interface Progress {
   prologueDone: boolean;
@@ -8,23 +9,6 @@ interface Progress {
 
 const PROGRESS_KEY = "avrohan.game.v1";
 const MUTE_KEY = "avrohan.sound.muted";
-
-function readStored(key: string): unknown {
-  try {
-    const text = localStorage.getItem(key);
-    return text === null ? null : (JSON.parse(text) as unknown);
-  } catch {
-    return null;
-  }
-}
-
-function writeStored(key: string, value: unknown) {
-  try {
-    localStorage.setItem(key, JSON.stringify(value));
-  } catch {
-    // Storage blocked or full: the game still works, it just forgets.
-  }
-}
 
 function loadProgress(): Progress {
   const raw = readStored(PROGRESS_KEY);

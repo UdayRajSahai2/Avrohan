@@ -33,6 +33,14 @@ kbd {
 .btn-secondary:hover { border-color: var(--ink); }
 .btn-secondary[aria-pressed="true"] { color: var(--accent); border-color: var(--accent); }
 
+/* Close: an × in the top right corner. Sticky, so it stays there when the text scrolls. */
+.btn-close {
+  position: sticky; top: 0; z-index: var(--z-coach); float: right; width: var(--control-close); height: var(--control-close); padding: 0;
+  font: inherit; font-size: var(--text-2xl); line-height: 1; color: var(--ink); background: var(--dialog);
+  border: var(--border) var(--muted); border-radius: var(--radius); cursor: pointer;
+}
+.btn-close:hover { border-color: var(--ink); }
+
 /* Segmented switch (camera, speed, landing): native radios or links, so arrow keys and
    screen readers work as usual; the current one is filled. */
 .switch { margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: var(--space-2); border: 0; font-size: var(--text-sm); }
@@ -58,6 +66,7 @@ kbd {
   .btn-primary, .btn-secondary, .switch label, .switch a { min-height: var(--touch-min); }
   /* Card headers: a 44 px target. Padding, not line height, so a header that wraps stays one block. */
   summary { min-height: var(--touch-min); padding-block: var(--space-4); line-height: var(--leading-snug); }
+  .btn-close { width: var(--touch-min); height: var(--touch-min); }
   .btn-primary kbd { display: none; }
 }
 

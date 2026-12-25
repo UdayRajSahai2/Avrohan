@@ -2,6 +2,13 @@
   "mission": "Mars 2020 (Perseverance)",
   "about": "NASA's rover for Jezero Crater, an ancient lake bed with a river delta. It searches for signs of ancient microbial life and collects rock samples for a future return to Earth. Its rover, descent stage, back shell and heat shield build on Curiosity's, which is why the two landings look almost the same; Perseverance is about 126 kg heavier.",
   "about_source": "Press kit p. 16, p. 29 and p. 64",
+  "intro": {
+    "title": "Can a rover land on Mars all by itself?",
+    "mission": "Scientists think this place on Mars was a lake about 3.5 billion years ago. NASA sent Perseverance, a rover the size of a car, to look for signs that tiny living things were once there.",
+    "stakes": "The rover had travelled 471 million km in 203 days. Building and launching it had cost about $2.4 billion. And only about half of all attempts to land on Mars had ever worked.",
+    "problem": "On 18 February 2021 it arrived at over 19,000 km/h, with just under 7 minutes to stop. A radio message to Earth takes more than 11 minutes, so nobody could help. It had to land itself.",
+    "source": "Press kit p. 5, p. 14, p. 15, p. 16, p. 17, p. 18, p. 29 and p. 63; Karlgaard et al. 2022, p. 12; Way et al. 2022, Fig. 1, p. 2"
+  },
   "sources": [
     {
       "short": "Way et al. 2022",
@@ -62,7 +69,9 @@
       "source": "Karlgaard et al. 2022, p. 12",
       "note": "Entry interface is where the vehicle crosses a radius of 3,522.2 km: 'The corresponding MOLA altitude at entry interface is 128.22 km' and 'The reconstructed velocity magnitude at entry interface is 5333.6 m/s' (planet-relative). Way et al. 2022 Fig. 1 gives 5.3247 km/s.",
       "story": "The capsule meets the top of the atmosphere at 5.3 km/s, over 19,000 km/h. A radio signal needs 11 min 22 s to reach Earth, longer than the whole landing, so nobody can steer it from home. It has to land itself.",
-      "story_source": "Karlgaard et al. 2022, p. 12; Press kit p. 18 and p. 20"
+      "story_source": "Karlgaard et al. 2022, p. 12; Press kit p. 18 and p. 20",
+      "caption": "Perseverance hits the air of Mars, moving more than 5 km every second. The whole landing will take just under 7 minutes. A message to Earth takes over 11. From here, it is alone.",
+      "caption_source": "Karlgaard et al. 2022, p. 12; Way et al. 2022, Fig. 1, p. 2; Press kit p. 14 and p. 18"
     },
     {
       "id": "peak-heat",
@@ -73,8 +82,10 @@
       "verified": true,
       "source": "Way et al. 2022, Fig. 1, p. 2",
       "note": "'Peak Heating E+1:08', 'Peak Surface Temp: 1600°C'. The press kit planned about 75 s.",
-      "story": "The air in front of the heat shield is squeezed and heated until it glows. The shield's outer surface peaks at about 1,600 °C.",
-      "story_source": "Way et al. 2022, Fig. 1, p. 2"
+      "story": "The heat shield stands between the rover and the heat of entry. Its outer surface peaks at about 1,600 °C.",
+      "story_source": "Way et al. 2022, Fig. 1, p. 2",
+      "caption": "Hitting the air slows it down, but also makes it very hot. The outside of the heat shield reaches about 1,600 °C. Right behind it is a rover the size of a car.",
+      "caption_source": "Way et al. 2022, Fig. 1, p. 2; Press kit p. 17 and p. 29"
     },
     {
       "id": "peak-decel",
@@ -86,7 +97,9 @@
       "source": "Way et al. 2022, Fig. 1, p. 2",
       "note": "'Peak Deceleration E+1:23', 'Deceleration: 10.7 Earth g's'.",
       "story": "Braking at its hardest: 10.7 times Earth's gravity. All the while, small thrusters on the back shell tilt the capsule's lift to steer it towards the target. This is called guided entry.",
-      "story_source": "Way et al. 2022, Fig. 1, p. 2; Press kit p. 20"
+      "story_source": "Way et al. 2022, Fig. 1, p. 2; Press kit p. 20",
+      "caption": "Now it is slowing down so hard that everything on board feels almost 11 times as heavy as on Earth. Small thrusters keep steering it.",
+      "caption_source": "Way et al. 2022, Fig. 1, p. 2; Press kit p. 20"
     },
     {
       "id": "chute",
@@ -98,7 +111,9 @@
       "source": "Way et al. 2022, Fig. 1, p. 2",
       "note": "'Parachute Deploy E+4:01', 'Altitude: 12.2 km', 'Velocity: 433 m/s', 'Mach at Peak Inflation: 1.76'.",
       "story": "The parachute, 21.5 m across, opens 12.2 km up at 433 m/s. As it fills, the capsule is still flying at 1.76 times the speed of sound. Range Trigger picks the moment from the distance left to the target, not from a fixed clock.",
-      "story_source": "Way et al. 2022, Fig. 1, p. 2; Press kit p. 21"
+      "story_source": "Way et al. 2022, Fig. 1, p. 2; Press kit p. 21",
+      "caption": "It is still going faster than sound. About 12 km up, it opens a huge parachute, 21.5 m wide. The spacecraft picks the moment by itself.",
+      "caption_source": "Way et al. 2022, Fig. 1, p. 2; Press kit p. 21"
     },
     {
       "id": "heatshield",
@@ -110,7 +125,9 @@
       "source": "Way et al. 2022, Fig. 1, p. 2",
       "note": "'Heatshield Separation E+4:23', 'Altitude: 10.4 km', 'Velocity: 158 m/s'.",
       "story": "Twenty-two seconds later the heat shield falls away. Underneath are the radar and the cameras that the rest of the landing depends on.",
-      "story_source": "Way et al. 2022, Fig. 1, p. 2; Press kit p. 21"
+      "story_source": "Way et al. 2022, Fig. 1, p. 2; Press kit p. 21",
+      "caption": "The heat shield has done its job and falls away. Now a radar and cameras can see the ground.",
+      "caption_source": "Way et al. 2022, Fig. 1, p. 2; Press kit p. 21 and p. 22"
     },
     {
       "id": "radar",
@@ -120,7 +137,7 @@
       "speed_km_s": 0.102,
       "verified": true,
       "source": "Way et al. 2022, Fig. 1, p. 2",
-      "note": "'Radar Ground Solution E+4:57', 'Altitude*: 7.4 km', 'Velocity: 102 m/s'. The figure marks this altitude with an asterisk; its footnote is not legible in the text of the PDF.",
+      "note": "'Radar Ground Solution E+4:57', 'Altitude*: 7.4 km', 'Velocity: 102 m/s'. The asterisk's footnote says the pre-flight simulation was expected to underpredict this altitude; the value itself is as flown.",
       "story": "The radar locks onto the ground. From now until touchdown it keeps measuring how high the spacecraft is and how fast it is going.",
       "story_source": "Press kit p. 22"
     },
@@ -133,8 +150,10 @@
       "verified": true,
       "source": "Way et al. 2022, Fig. 1, p. 2",
       "note": "'Landing Vision System (LVS) Valid E+5:39', 'Altitude: 3.7 km', 'Velocity: 87 m/s', 'LVS Performance: Max Landmarks Matched'.",
-      "story": "Terrain-Relative Navigation: a downward camera photographs the ground and matches it against a map on board, fixing its position to within about 40 m. Now the computer can steer clear of hazards, moving the touchdown point by up to 600 m.",
-      "story_source": "Press kit p. 22"
+      "story": "Terrain-Relative Navigation: a downward camera photographs the ground and matches it against a map on board. It is designed to fix the position to within about 40 m, and to move the touchdown point by up to 600 m to steer clear of hazards.",
+      "story_source": "Press kit p. 22 and p. 30",
+      "caption": "This crater has cliffs, sand dunes and boulders. The spacecraft takes photos, compares them with a map it carries, and picks the safest place it can still reach.",
+      "caption_source": "Way et al. 2022, Fig. 1, p. 2; Press kit p. 18, p. 22 and p. 30"
     },
     {
       "id": "backshell",
@@ -146,7 +165,9 @@
       "source": "Way et al. 2022, Fig. 1, p. 2",
       "note": "'Backshell Separation E+5:58', 'Altitude: 2.2 km', 'Velocity: 81 m/s'.",
       "story": "Why a parachute isn't enough: even under the full canopy it still falls at 81 m/s with only 2.2 km to go. So the rover and its rocket-powered descent stage drop free of the back shell and parachute.",
-      "story_source": "Way et al. 2022, Fig. 1, p. 2; Press kit p. 22"
+      "story_source": "Way et al. 2022, Fig. 1, p. 2; Press kit p. 22",
+      "caption": "The parachute is not enough. The ground is only 2.2 km away, and it is still going over 290 km/h. It lets go of the parachute, and eight rocket engines start.",
+      "caption_source": "Way et al. 2022, Fig. 1, p. 2; Press kit p. 22"
     },
     {
       "id": "powered",
@@ -169,8 +190,10 @@
       "verified": true,
       "source": "Way et al. 2022, Table 7, p. 11",
       "note": "GNC mode 'Deploy rover' at 942.30 s after TZERO, AGL 19.82 m, 0.65 m/s. Converted to E+ the same way as powered descent (about ±1 s).",
-      "story": "Sky crane: about 20 m up, the descent stage hovers on its rockets and lowers the rover beneath it on nylon cords, 7.6 m long.",
-      "story_source": "Way et al. 2022, Table 7, p. 11; Press kit p. 23"
+      "story": "Sky crane: about 20 m up, the descent stage, still sinking at 0.65 m/s, lowers the rover beneath it on nylon cords, 7.6 m long.",
+      "story_source": "Way et al. 2022, Table 7, p. 11; Press kit p. 23",
+      "caption": "The rockets have slowed it to less than 1 metre a second. About 20 m up, they lower the rover to the ground on cords, like a crane.",
+      "caption_source": "Way et al. 2022, Table 7, p. 11; Press kit p. 23"
     },
     {
       "id": "touchdown",
@@ -182,7 +205,9 @@
       "source": "Way et al. 2022, Fig. 1, p. 2",
       "note": "'Touchdown E+6:59', 'Velocity: -0.77 m/s vertical, 0.038 m/s horizontal'. Altitude is 0 by definition.",
       "story": "Wheels down in Jezero Crater, 6 min 59 s after entry. Blades cut the cords, and the descent stage flies off to crash a safe distance away. The signal saying so needs 11 min 22 s to reach Earth.",
-      "story_source": "Way et al. 2022, Fig. 1, p. 2; Press kit p. 14 and p. 23"
+      "story_source": "Way et al. 2022, Fig. 1, p. 2; Press kit p. 14 and p. 23",
+      "caption": "The wheels touch Mars, gently. The search for signs of ancient life can begin. But Earth doesn't know yet: the signal that the landing even started is still more than 4 minutes away.",
+      "caption_source": "Way et al. 2022, Fig. 1, p. 2; Press kit p. 14 and p. 16"
     }
   ],
   "track": {

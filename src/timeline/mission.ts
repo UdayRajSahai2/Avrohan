@@ -21,6 +21,8 @@ export interface EdlMission {
   /** A short plain-language note on what the mission is, in our own words, and its source. */
   about: string;
   about_source: string;
+  /** The intro window's story: what the mission was for, what was at stake, why landing was hard; and its source. */
+  intro: { title: string; mission: string; stakes: string; problem: string; source: string };
   sources: EdlSource[];
   site: EdlSite;
   time_reference: string;
@@ -62,6 +64,8 @@ function eventProblem(e: unknown, i: number): string | null {
   if (e.verified && e.source === null) return `${where}: verified without a source`;
   if (!isOptStr(e.story) || !isOptStr(e.story_source)) return `${where}: story and story_source must be text`;
   if (e.story !== undefined && e.story_source === undefined) return `${where}: a story needs a story_source`;
+  if (!isOptStr(e.caption) || !isOptStr(e.caption_source)) return `${where}: caption and caption_source must be text`;
+  if (e.caption !== undefined && e.caption_source === undefined) return `${where}: a caption needs a caption_source`;
   return null;
 }
 
@@ -74,7 +78,7 @@ export function parseMission(data: unknown): EdlMission {
     throw new Error(`Invalid mission file: ${why}`);
   };
   if (!isObj(data)) return fail("not an object");
-  const { site, events, sources } = data;
+  const { site, events, sources, intro } = data;
   if (!isStr(data.mission)) fail("mission must be text");
   if (!isStr(data.about)) fail("about must be text");
   if (!Array.isArray(sources) || sources.length === 0) return fail("sources must be a non-empty list");
@@ -85,6 +89,9 @@ export function parseMission(data: unknown): EdlMission {
   /** A citation must name one of the listed sources first, so every number traces to a document. */
   const cites = (text: unknown) => isStr(text) && shorts.some((s) => text.startsWith(s));
   if (!cites(data.about_source)) fail("about needs an about_source that starts with a listed source");
+  if (!isObj(intro) || ![intro.title, intro.mission, intro.stakes, intro.problem].every(isStr) || !cites(intro.source)) {
+    fail("intro needs title, mission, stakes, problem and a source that starts with a listed source");
+  }
   if (!isStr(data.time_reference) || !isStr(data.altitude_reference)) {
     fail("time_reference and altitude_reference must be text");
   }
@@ -105,6 +112,9 @@ export function parseMission(data: unknown): EdlMission {
     if (isObj(e) && e.verified && !cites(e.source)) fail(`events[${i}] (${String(e.id)}): source must start with a listed source`);
     if (isObj(e) && e.story_source !== undefined && !cites(e.story_source)) {
       fail(`events[${i}] (${String(e.id)}): story_source must start with a listed source`);
+    }
+    if (isObj(e) && e.caption_source !== undefined && !cites(e.caption_source)) {
+      fail(`events[${i}] (${String(e.id)}): caption_source must start with a listed source`);
     }
   });
   const { track } = data;
