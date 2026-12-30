@@ -39,12 +39,14 @@ import { formatDuration, formatElapsed, formatSpeed } from "../../timeline/forma
 import { bearingDeg, destinationDeg } from "../../timeline/timeline";
 import { announce, byId, setText, touchScreen } from "../dom";
 import { type LandingId } from "../landings";
-import { pause, refreshReplayText } from "../replay";
+import { resetOrbit } from "../orbit";
+import { pause, refreshReplayText, updateCaptionLift } from "../replay";
 import { openLanding, sceneOptions } from "../stage";
 import { app } from "../state";
 import { coachLine, hideCoach, updateCoach } from "./coach";
 import { radar, updateGauges } from "./hud";
 import {
+  coachBox,
   gameFlight,
   gameLevelList,
   gameLevels,
@@ -85,21 +87,26 @@ const STAGE_LOCKOUT_MS = 700;
 let lastStageMs = Number.NEGATIVE_INFINITY;
 const FEEDBACK_MS = 2500;
 
+/** Space between the coach and the panel under it. */
+const COACH_GAP_PX = 12;
+let coachTallestPx = 0;
+
 /**
  * While the game is open, the picture is raised so the vehicle sits in the middle of the
- * gap between the top bar and the game panel (by at most 30 % of the window).
+ * gap between the top bar and the game panel (by at most 30 % of the window). In flight the
+ * gap ends above the coach, at its tallest so far, so the picture doesn't jump as it changes.
  */
 export function updateFrameLift() {
-  if (!app.gameOn) {
-    app.scene.setFrameLift(0);
-    return;
-  }
+  if (!app.gameOn) return;
   const h = window.innerHeight;
   const panelTopPx = Math.min(h, gamePanel.getBoundingClientRect().top);
-  const gapMiddlePx = (mainNav.getBoundingClientRect().bottom + panelTopPx) / 2;
-  app.scene.setFrameLift(Math.max(0, Math.min(h / 2 - gapMiddlePx, h * 0.3)));
+  coachTallestPx = Math.max(coachTallestPx, coachBox.offsetHeight);
+  const topPx = mainNav.getBoundingClientRect().bottom;
+  const bottomPx = panelTopPx - (gameFlight.hidden ? 0 : coachTallestPx + COACH_GAP_PX);
+  const liftPx = Math.max(0, Math.min(h / 2 - (topPx + bottomPx) / 2, h * 0.3));
+  app.scene.setFrameLift(Math.round(liftPx), Math.max(1, Math.round(bottomPx - topPx)));
   // The coach sits just above the panel, under the vehicle.
-  gamePanel.style.setProperty("--coach-bottom", `${Math.round(h - panelTopPx + 12)}px`);
+  gamePanel.style.setProperty("--coach-bottom", `${Math.round(h - panelTopPx + COACH_GAP_PX)}px`);
 }
 
 /**
@@ -599,6 +606,7 @@ export function openGame() {
   pause();
   app.gameOn = true;
   // Side on, the direction of travel is to the right of the screen, so → moves the vehicle right.
+  resetOrbit();
   app.scene.setView("side");
   hud.classList.add("game-on");
   timelinePanel.hidden = true;
@@ -626,7 +634,7 @@ export function closeGame() {
   gameOpen.hidden = false;
   keysHint.hidden = false;
   refreshReplayText();
-  updateFrameLift();
+  updateCaptionLift();
   gameOpen.focus();
 }
 
@@ -658,7 +666,9 @@ const HOLD_KEYS: Record<string, keyof typeof held> = { ArrowUp: "up", KeyW: "up"
 /** Wires the game's buttons and keys. `isBusy` says when a dialog has the keys. */
 export function initGame(isBusy: () => boolean) {
   setMuted(muted);
-  new ResizeObserver(updateFrameLift).observe(gamePanel);
+  const panels = new ResizeObserver(updateFrameLift);
+  panels.observe(gamePanel);
+  panels.observe(coachBox);
   gameOpen.addEventListener("click", openGame);
   byId<HTMLButtonElement>("game-exit").addEventListener("click", closeGame);
   gameLevels.addEventListener("click", showPicker);

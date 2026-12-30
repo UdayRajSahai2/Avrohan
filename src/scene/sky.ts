@@ -17,6 +17,7 @@ const vertexShader = /* glsl */ `
 const fragmentShader = /* glsl */ `
   uniform vec3 uSunDir;
   uniform float uAirAmount;   // 1 at the ground, towards 0 in space
+  uniform float uLimbWidth;   // sine of the angle the air's fade height spans at the horizon
   uniform float uHorizonElev; // sin of the horizon's elevation (negative from altitude)
   varying vec3 vDir;
 
@@ -26,6 +27,7 @@ const fragmentShader = /* glsl */ `
   vec3 ZENITH() { return lin(vec3(0.55, 0.42, 0.32)); }
   vec3 HORIZON() { return lin(vec3(0.86, 0.72, 0.58)); }
   vec3 SUN_HALO() { return lin(vec3(0.90, 0.91, 0.93)); }
+  vec3 HIGH_HAZE() { return lin(vec3(0.80, 0.80, 0.88)); }
   vec3 LIMB() { return lin(vec3(0.98, 0.72, 0.50)); }
 
   void main() {
@@ -36,9 +38,15 @@ const fragmentShader = /* glsl */ `
     float sunCos = max(dot(dir, uSunDir), 0.0);
     day = mix(day, SUN_HALO(), pow(sunCos, 24.0) * 0.55);
     vec3 col = mix(SPACE(), day, uAirAmount);
-    // Lit atmosphere hugging the planet's edge, strongest seen edge-on from high up.
-    float band = exp(-pow((e - uHorizonElev) / 0.012, 2.0));
-    col += LIMB() * band * (1.0 - uAirAmount) * 0.9;
+    // Lit atmosphere hugging the planet's edge, seen edge-on from high up: densest at the
+    // surface and thinning upwards, with a fainter, paler haze above it, brighter sunwards.
+    float height = aboveHorizon / uLimbWidth;
+    float sunward = 0.7 + 0.6 * pow(sunCos, 3.0);
+    vec3 band = LIMB() * exp(-height * 1.6) + HIGH_HAZE() * 0.22 * exp(-height * 0.45);
+    col += band * sunward * (1.0 - uAirAmount);
+    // The Sun itself, 0.35 degrees across from Mars, in a glow that is mostly the eye's own.
+    float sunAngle = length(dir - uSunDir);
+    col += vec3(1.0, 0.97, 0.92) * (8.0 * (1.0 - smoothstep(0.0028, 0.0034, sunAngle)) + 0.9 * exp(-sunAngle * 45.0) + 0.12 * exp(-sunAngle * 9.0));
     gl_FragColor = vec4(col, 1.0);
     #include <tonemapping_fragment>
     #include <colorspace_fragment>
@@ -52,6 +60,8 @@ export interface Sky {
   mesh: THREE.Mesh;
   /** Colour the haze should take at this altitude, so distant ground fades into the sky. */
   hazeColor: THREE.Color;
+  /** 0 in space to 1 at the ground, as of the last update. */
+  airAmount(): number;
   update(cameraAltitudeKm: number, sunDirScene: THREE.Vector3, marsRadiusKm: number): void;
 }
 
@@ -107,6 +117,7 @@ export function createSky(radiusKm: number): Sky {
     uSunDir: { value: new THREE.Vector3(0, 1, 0) },
     uAirAmount: { value: 1 },
     uHorizonElev: { value: 0 },
+    uLimbWidth: { value: 0.012 },
   };
   const mesh = new THREE.Mesh(
     new THREE.SphereGeometry(radiusKm, 48, 24),
@@ -119,6 +130,7 @@ export function createSky(radiusKm: number): Sky {
   return {
     mesh,
     hazeColor,
+    airAmount: () => uniforms.uAirAmount.value,
     update(cameraAltitudeKm, sunDirScene, marsRadiusKm) {
       const h = Math.max(cameraAltitudeKm, 0);
       const air = Math.exp(-h / AIR_FADE_KM);
@@ -126,6 +138,8 @@ export function createSky(radiusKm: number): Sky {
       uniforms.uSunDir.value.copy(sunDirScene);
       // The horizon dips below level by acos(R / (R + h)).
       uniforms.uHorizonElev.value = -Math.sin(Math.acos(marsRadiusKm / (marsRadiusKm + h)));
+      // The band is as thick as the air really is at that distance, so it widens on the way down.
+      uniforms.uLimbWidth.value = AIR_FADE_KM / Math.sqrt(2 * marsRadiusKm * Math.max(h, 5));
       hazeColor.lerpColors(HAZE_HIGH, HAZE_LOW, air);
     },
   };

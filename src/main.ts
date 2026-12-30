@@ -7,6 +7,8 @@ import { compareOpen, initCompare } from "./ui/compare-dialog";
 import { closeGame, gameFrame, initGame, openGame, updateFrameLift } from "./ui/game/game";
 import { initIntro, introOpen } from "./ui/intro";
 import { isLandingId, landingInUrl } from "./ui/landings";
+import { initOrbit } from "./ui/orbit";
+import { watchFrameTime } from "./ui/quality";
 import { initReplay, missionLinks, replayFrame, updateCaptionLift } from "./ui/replay";
 import { openLanding } from "./ui/stage";
 import { app } from "./ui/state";
@@ -16,6 +18,7 @@ const MAX_FRAME_S = 0.1;
 
 const dialogOpen = () => compareOpen() || introOpen();
 initReplay(() => dialogOpen() || app.gameOn, openGame);
+initOrbit();
 initCompare();
 initGame(dialogOpen);
 
@@ -53,6 +56,7 @@ initIntro();
 
 let last = performance.now();
 function frame(now: number) {
+  if (app.playing || app.gameOn) watchFrameTime((now - last) / 1000);
   const dtS = Math.min((now - last) / 1000, MAX_FRAME_S);
   last = now;
   if (app.gameOn) gameFrame(dtS);

@@ -15,6 +15,7 @@ function validMission(): EdlMission {
     time_reference: "Seconds after entry",
     altitude_reference: "Above the surface",
     entry_interface_utc: null,
+    sky_time: { utc: "2021-02-18T20:43:38Z", within_s: 60, source: "Kit p. 1" },
     one_way_light_time_s: 600,
     light_time_source: "Kit p. 1",
     events: [
@@ -36,6 +37,8 @@ describe("parseMission", () => {
     ["a negative altitude", (m) => void (m.events[0]!.altitude_km = -1), /cannot be negative/],
     ["an empty event list", (m) => void (m.events = []), /non-empty list/],
     ["a light time without a source", (m) => void (m.light_time_source = null), /light_time_source/],
+    ["a sky time that is not a date", (m) => void (m.sky_time.utc = "soon"), /sky_time/],
+    ["a sky time from no listed source", (m) => void (m.sky_time.source = "A blog"), /sky_time/],
     ["a citation that names no listed source", (m) => void (m.events[0]!.source = "Some paper p. 2"), /listed source/],
     ["an empty source list", (m) => void (m.sources = []), /sources must be a non-empty list/],
     ["a story without a source", (m) => void (m.events[0]!.story = "It glows."), /needs a story_source/],

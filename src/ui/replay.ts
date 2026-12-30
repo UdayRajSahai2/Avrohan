@@ -3,16 +3,27 @@
 import { MARS_RADIUS_KM } from "../scene/mars";
 import { type CameraView } from "../scene/scene";
 import { guideBeats, guidedRate } from "../timeline/guide";
-import { formatAltitude, formatDuration, formatElapsed, formatSpeed, speakElapsed } from "../timeline/format";
+import { formatAltitude, formatDuration, formatElapsed, formatSpeed, formatSpeedKmH, speakElapsed } from "../timeline/format";
+import { signalShare } from "../timeline/signal";
 import { adjacentEventTime, altitudeKmAt, currentEventIndex, flightAt, speedKmSAt } from "../timeline/timeline";
-import { announce, byId, narrow, sourceLink } from "./dom";
+import { announce, byId, narrow, setStyle, setText, sourceLink } from "./dom";
+import { orbitKey, resetOrbit } from "./orbit";
 import { app, T_START_S } from "./state";
 
-const SCRUB_STEPS = 1000;
+/** The scrubber's own keys: seconds per arrow press and per Page Up or Down. */
+const SCRUB_KEY_S = 1;
+const SCRUB_PAGE_S = 10;
 
 const scrub = byId<HTMLInputElement>("scrub");
 const play = byId<HTMLButtonElement>("play");
-const clock = byId<HTMLSpanElement>("clock");
+const ticks = byId<HTMLDivElement>("ticks");
+const clock = byId<HTMLElement>("clock");
+const altitudeGauge = byId<HTMLElement>("t-altitude");
+const speedGauge = byId<HTMLSpanElement>("t-speed");
+const speedKmHGauge = byId<HTMLSpanElement>("t-speed-kmh");
+const signalBox = byId<HTMLDivElement>("signal");
+const signalText = byId<HTMLParagraphElement>("signal-text");
+const signalPath = byId<HTMLSpanElement>("signal-path");
 const readout = byId<HTMLPreElement>("readout-text");
 const list = byId<HTMLOListElement>("events");
 const dataCredit = byId<HTMLParagraphElement>("credit-data");
@@ -26,6 +37,8 @@ const aboutText = byId<HTMLParagraphElement>("about-text");
 const aboutSource = byId<HTMLParagraphElement>("about-source");
 const hud = byId<HTMLElement>("hud");
 const mainNav = byId<HTMLElement>("main-nav");
+const timelinePanel = byId<HTMLElement>("timeline");
+const storyPanel = byId<HTMLDetailsElement>("story");
 const viewsPanel = byId<HTMLFieldSetElement>("views");
 const captionPanel = byId<HTMLElement>("caption");
 const captionTitle = byId<HTMLParagraphElement>("caption-title");
@@ -40,6 +53,8 @@ export const missionLinks = [...document.querySelectorAll<HTMLAnchorElement>("#m
 // used for what Earth has heard so far.
 let shown = app.events.filter((e) => e.t_s >= T_START_S);
 let items: HTMLLIElement[] = [];
+/** One travelling dot per step: its signal on the way to Earth. */
+let signalDots: HTMLElement[] = [];
 let beats = guideBeats(app.events);
 
 // What was last written, so the frame loop writes only on change.
@@ -48,6 +63,8 @@ let textTS = Number.NaN;
 let shownSecond = Number.NaN;
 let shownPhase = -2;
 let shownBeat = -2;
+/** The time last drawn, so a paused replay leaves the graphics card alone. */
+let drawnTS = Number.NaN;
 
 /** Makes the next frame rewrite the readout, clock and story (after a layout or landing change). */
 export function refreshReplayText() {
@@ -55,6 +72,7 @@ export function refreshReplayText() {
   shownSecond = Number.NaN;
   shownPhase = -2;
   shownBeat = -2;
+  drawnTS = Number.NaN;
 }
 
 /** Credits, title, mission switch and event list for the landing on show. */
@@ -80,13 +98,35 @@ export function showLandingText() {
     const li = document.createElement("li");
     const button = document.createElement("button");
     button.type = "button";
-    button.textContent = `${e.label} ${formatElapsed(e.t_s)}`;
+    const name = document.createElement("span");
+    name.className = "step-label";
+    name.textContent = e.label;
+    const time = document.createElement("span");
+    time.className = "step-time";
+    time.textContent = formatElapsed(e.t_s);
+    button.append(name, " ", time);
     button.title = e.verified ? `Checked: ${e.source}` : "Not yet checked";
-    button.addEventListener("click", () => seek(e.t_s));
+    button.addEventListener("click", (ev) => {
+      seek(e.t_s);
+      // After a mouse click, let go of the button, so the space bar plays instead of pressing it again.
+      if (ev.detail > 0) button.blur();
+    });
     li.append(button);
     return li;
   });
   list.replaceChildren(...items);
+
+  scrub.max = String(app.tEndS);
+  ticks.replaceChildren(
+    ...shown.map((e) => {
+      const tick = document.createElement("span");
+      tick.style.left = `${(100 * (e.t_s - T_START_S)) / (app.tEndS - T_START_S)}%`;
+      return tick;
+    }),
+  );
+  signalBox.hidden = app.lightTimeS === null;
+  signalDots = shown.map(() => document.createElement("i"));
+  signalPath.replaceChildren(...signalDots);
 }
 
 export function setPlaying(next: boolean, label = next ? "Pause" : "Play") {
@@ -98,7 +138,12 @@ export function pause() {
   setPlaying(false, app.tS >= app.tEndS ? "Replay" : "Play");
 }
 export function syncScrub() {
-  scrub.value = String(Math.round(((app.tS - T_START_S) / (app.tEndS - T_START_S)) * SCRUB_STEPS));
+  scrub.value = String(app.tS);
+  showScrubFill();
+}
+/** The played part of the track, drawn by the stylesheet. */
+function showScrubFill() {
+  scrub.style.setProperty("--played", `${(100 * (app.tS - T_START_S)) / (app.tEndS - T_START_S)}%`);
 }
 function seek(t: number) {
   app.tS = Math.min(Math.max(t, T_START_S), app.tEndS);
@@ -111,20 +156,19 @@ function togglePlay() {
 }
 
 /**
- * In the guided replay the picture is raised, so the vehicle sits between the caption and
- * what is above it: the top bar, or on phones the camera switch.
+ * Raises the picture so the vehicle sits in the middle of the free space: under the top bar
+ * (on phones the camera switch), above the timeline (or the caption, or on phones the story).
  */
 export function updateCaptionLift() {
   if (app.gameOn) return;
-  if (!app.guided) {
-    app.scene.setFrameLift(0);
-    return;
-  }
   const h = window.innerHeight;
   const views = viewsPanel.getBoundingClientRect();
-  const topPx = views.width > window.innerWidth / 2 ? views.bottom : mainNav.getBoundingClientRect().bottom;
-  const middlePx = (topPx + captionPanel.getBoundingClientRect().top) / 2;
-  app.scene.setFrameLift(Math.max(0, Math.min(h / 2 - middlePx, h * 0.3)));
+  const oneColumn = views.width > window.innerWidth / 2;
+  const topPx = oneColumn ? views.bottom : mainNav.getBoundingClientRect().bottom;
+  const below = app.guided ? captionPanel : oneColumn ? storyPanel : timelinePanel;
+  const bottomPx = Math.min(h, below.getBoundingClientRect().top);
+  const liftPx = Math.max(0, Math.min(h / 2 - (topPx + bottomPx) / 2, h * 0.3));
+  app.scene.setFrameLift(Math.round(liftPx), Math.max(1, Math.round(bottomPx - topPx)));
 }
 
 /** Turns the guided replay (captions, speed set by reading time) on or off. */
@@ -150,13 +194,22 @@ export function playGuided() {
 const VIEW_NOTES: Record<CameraView, string> = {
   chase: "Following just behind the vehicle.",
   side: "Level with the vehicle, side on.",
+  earth: "", // see earthNote()
   ground: "An imaginary tracking camera on the ground, 4 km from the landing spot, zooming to follow. The ring marks the vehicle while it is too far to see.",
 };
+/** Earth's distance, and whether it has set: it did, as both rovers were landing. */
+function earthNote(): string {
+  if (!app.scene.earthIsUp()) return "Earth is that way, but it has set: it is below the horizon here.";
+  const away = app.lightTimeS === null ? "" : ` ${formatDuration(app.lightTimeS)} away at the speed of light,`;
+  return `Looking past the spacecraft to Earth:${away} where it really was. Drawn larger than it would look.`;
+}
 const isView = (v: string): v is CameraView => v in VIEW_NOTES;
 function showView(next: CameraView) {
   app.view = next;
+  resetOrbit();
   app.scene.setView(next);
-  viewNote.textContent = VIEW_NOTES[next];
+  viewsPanel.dataset.view = next;
+  setText(viewNote, next === "earth" ? earthNote() : VIEW_NOTES[next]);
 }
 
 /** Wires the replay's controls and keys. `isBusy` says when another part (a dialog, the game) has the keys; `openGame` starts Land it yourself. */
@@ -175,8 +228,20 @@ export function initReplay(isBusy: () => boolean, openGame: () => void) {
     play.focus();
   });
   scrub.addEventListener("input", () => {
-    app.tS = T_START_S + (Number(scrub.value) / SCRUB_STEPS) * (app.tEndS - T_START_S);
+    app.tS = Number(scrub.value);
+    showScrubFill();
+    if (!app.playing) pause();
   });
+  // Whole seconds per press: the slider's own step is a tenth, fine enough to reach every moment.
+  scrub.addEventListener("keydown", (ev) => {
+    const deltaS = { ArrowRight: SCRUB_KEY_S, ArrowUp: SCRUB_KEY_S, ArrowLeft: -SCRUB_KEY_S, ArrowDown: -SCRUB_KEY_S, PageUp: SCRUB_PAGE_S, PageDown: -SCRUB_PAGE_S }[ev.key];
+    if (deltaS === undefined || ev.shiftKey || ev.altKey || ev.ctrlKey || ev.metaKey) return;
+    ev.preventDefault();
+    seek(app.tS + deltaS);
+  });
+  // The panels change height as cards open and text wraps: keep the vehicle in the free space.
+  const panels = new ResizeObserver(updateCaptionLift);
+  for (const panel of [timelinePanel, storyPanel, viewsPanel, captionPanel]) panels.observe(panel);
   document.querySelectorAll<HTMLInputElement>('input[name="speed"]').forEach((input) => {
     input.addEventListener("change", () => {
       if (!input.checked) return;
@@ -193,9 +258,16 @@ export function initReplay(isBusy: () => boolean, openGame: () => void) {
     if (ev.altKey || ev.ctrlKey || ev.metaKey || isBusy()) return;
     const el = ev.target instanceof Element ? ev.target : null;
     const field = el?.closest("input, select, textarea") ?? null;
+    if (orbitKey(ev)) {
+      ev.preventDefault();
+      return;
+    }
+    if (ev.shiftKey) return;
     if (ev.key === " ") {
-      const isScrub = field === scrub;
-      if (el?.closest("button, a, summary") || (field && !isScrub)) return;
+      // Space does nothing on a radio that is already chosen, so there it plays too: after a
+      // click on a speed or a camera, the space bar still works.
+      const isChosen = field instanceof HTMLInputElement && field.type === "radio" && field.checked;
+      if (el?.closest("button, a, summary") || (field && field !== scrub && !isChosen)) return;
       ev.preventDefault();
       togglePlay();
     } else if (ev.key === "ArrowRight" || ev.key === "ArrowLeft") {
@@ -271,6 +343,25 @@ function showCaption(tS: number) {
   shownBeat = beat;
 }
 
+/** The big numbers and the signal's way to Earth. */
+function showTelemetry() {
+  const { trackPoints, tS, lightTimeS } = app;
+  const alt = altitudeKmAt(trackPoints, tS);
+  const speed = speedKmSAt(trackPoints, tS);
+  setText(altitudeGauge, alt === null ? "unknown" : formatAltitude(alt));
+  setText(speedGauge, speed === null ? "unknown" : formatSpeed(speed));
+  setText(speedKmHGauge, speed === null ? "" : formatSpeedKmH(speed));
+  if (lightTimeS === null) return;
+  const leftS = lightTimeS - Math.floor(tS);
+  const news = leftS <= 0 ? "Earth knows the landing has begun." : `Earth hears that it has begun in ${formatDuration(leftS)}.`;
+  setText(signalText, tS >= app.tEndS ? `It is down. ${news}` : news);
+  signalDots.forEach((dot, i) => {
+    const share = signalShare(shown[i]?.t_s ?? 0, tS, lightTimeS);
+    dot.hidden = share === null;
+    if (share !== null) setStyle(dot, "left", `${(share * 100).toFixed(1)}%`);
+  });
+}
+
 /** One replay frame: advance the clock, draw the scene, and update the text that changed. */
 export function replayFrame(dtS: number) {
   if (app.playing) {
@@ -280,17 +371,20 @@ export function replayFrame(dtS: number) {
   }
   const { tS, trackPoints, mission, scene } = app;
 
-  // Along the reconstructed path if the track has positions; otherwise straight down over the site.
-  const flight = flightAt(trackPoints, tS, MARS_RADIUS_KM);
-  scene.update({
-    tS,
-    altitudeKm: altitudeKmAt(trackPoints, tS) ?? 0,
-    latDeg: flight?.latDeg ?? mission.site.lat_deg,
-    lonDegEast: flight?.lonDegEast ?? mission.site.lon_deg_east,
-    headingDeg: flight?.headingDeg ?? 0,
-    flightPathDeg: flight?.flightPathDeg ?? -90,
-  });
-  scene.render();
+  if (tS !== drawnTS || scene.needsDraw()) {
+    // Along the reconstructed path if the track has positions; otherwise straight down over the site.
+    const flight = flightAt(trackPoints, tS, MARS_RADIUS_KM);
+    scene.update({
+      tS,
+      altitudeKm: altitudeKmAt(trackPoints, tS) ?? 0,
+      latDeg: flight?.latDeg ?? mission.site.lat_deg,
+      lonDegEast: flight?.lonDegEast ?? mission.site.lon_deg_east,
+      headingDeg: flight?.headingDeg ?? 0,
+      flightPathDeg: flight?.flightPathDeg ?? -90,
+    });
+    scene.render();
+    drawnTS = tS;
+  }
 
   const phase = currentEventIndex(shown, tS);
   if (phase !== shownPhase) {
@@ -304,8 +398,9 @@ export function replayFrame(dtS: number) {
     storyTitle.textContent = event ? `${event.label} · ${formatElapsed(event.t_s)}` : "";
     storyText.textContent = event?.story ?? "";
     storySource.textContent = event?.story_source ? `Source: ${event.story_source}` : "";
-    // On phones the list scrolls sideways: keep the current step in view.
-    if (list.scrollWidth > list.clientWidth) items[phase]?.scrollIntoView({ block: "nearest", inline: "nearest" });
+    // Where the list scrolls sideways, keep the current step in view (without moving the page).
+    const item = items[phase];
+    if (item && list.scrollWidth > list.clientWidth) list.scrollLeft = item.offsetLeft - (list.clientWidth - item.offsetWidth) / 2;
     shownPhase = phase;
   }
 
@@ -315,6 +410,7 @@ export function replayFrame(dtS: number) {
   if (second !== shownSecond) {
     clock.textContent = formatElapsed(tS);
     scrub.setAttribute("aria-valuetext", `${speakElapsed(tS)}, ${shown[phase]?.label ?? "before entry"}`);
+    if (app.view === "earth") setText(viewNote, earthNote());
     shownSecond = second;
   }
 
@@ -322,6 +418,7 @@ export function replayFrame(dtS: number) {
     const text = readoutText();
     if (text !== shownText) readout.textContent = text;
     shownText = text;
+    showTelemetry();
     textTS = tS;
   }
 }

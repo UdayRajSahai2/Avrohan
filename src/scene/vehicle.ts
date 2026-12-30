@@ -31,14 +31,18 @@ export interface VehicleSpec {
 // It also fades out towards the open edge of its dome (vCap, 0 at the edge), so it never
 // shows an outline, and a faint glowing wake trails behind the vehicle.
 // Stylised: real entry plasma is mostly seen from the onboard cameras as a glow, not a shape.
-const plasmaUniforms = { uStrength: { value: 0 } };
+const plasmaUniforms = { uStrength: { value: 0 }, uTime: { value: 0 } };
+/** How much the hot gas around it warms the look of the back shell, at the peak (chosen by eye; a real light would cost every ground pixel). */
+const BACKSHELL_WARMTH = 0.16;
 const glowVertex = /* glsl */ `
   varying float vRim;
   varying float vCap;
   varying float vAlong;
+  varying float vAround;
   #include <common>
   #include <logdepthbuf_pars_vertex>
   void main() {
+    vAround = uv.x;
     vec4 mv = modelViewMatrix * vec4(position, 1.0);
     vec3 n = normalize(normalMatrix * normal);
     vRim = 1.0 - abs(dot(n, normalize(-mv.xyz)));
@@ -76,14 +80,30 @@ const wakeMaterial = new THREE.ShaderMaterial({
   vertexShader: glowVertex,
   fragmentShader: /* glsl */ `
     uniform float uStrength;
+    uniform float uTime;
     varying float vRim;
     varying float vAlong;
+    varying float vAround;
     #include <logdepthbuf_pars_fragment>
+    float streakHash(vec2 p) { return fract(sin(dot(p, vec2(41.3, 289.1))) * 43758.5453); }
+    // Smooth noise that repeats around the cylinder, so there is no seam.
+    float streaks(float around, float along, float count) {
+      vec2 p = vec2(around * count, along);
+      vec2 i = floor(p), f = fract(p);
+      vec2 u = f * f * (3.0 - 2.0 * f);
+      float next = mod(i.x + 1.0, count);
+      return mix(mix(streakHash(i), streakHash(vec2(next, i.y)), u.x),
+                 mix(streakHash(i + vec2(0.0, 1.0)), streakHash(vec2(next, i.y + 1.0)), u.x), u.y);
+    }
     void main() {
       #include <logdepthbuf_fragment>
-      // vAlong: 0 at the vehicle, 1 at the far end. Soft at the outline, fading along its length.
-      float a = uStrength * 0.35 * pow(1.0 - vAlong, 2.5) * (1.0 - smoothstep(0.3, 1.0, vRim));
-      gl_FragColor = vec4(vec3(1.0, 0.5, 0.22) * a, a);
+      // back: 0 at the vehicle, 1 at the far end. Streaks flow backwards and thin out along the length.
+      float back = vAlong;
+      float flow = 0.35 + 1.3 * streaks(vAround, back * 3.0 - uTime * 1.4, 26.0) * streaks(vAround, back * 7.0 - uTime * 2.3, 61.0);
+      float a = uStrength * flow * pow(1.0 - back, 2.2) * smoothstep(0.0, 0.03, back);
+      a *= (0.25 + 0.75 * smoothstep(0.1, 0.8, vRim)) * (1.0 - smoothstep(0.86, 1.0, vRim));
+      vec3 col = mix(vec3(1.0, 0.36, 0.13), vec3(1.0, 0.8, 0.52), pow(1.0 - back, 5.0));
+      gl_FragColor = vec4(col * a * 0.75, a * 0.6);
     }
   `,
   transparent: true,
@@ -132,6 +152,34 @@ function backshellTexture(profilePoints: number): THREE.DataTexture {
   const texture = new THREE.DataTexture(data, w, h);
   texture.colorSpace = THREE.SRGBColorSpace;
   texture.wrapS = THREE.RepeatWrapping;
+  texture.magFilter = THREE.LinearFilter;
+  texture.minFilter = THREE.LinearMipmapLinearFilter;
+  texture.generateMipmaps = true;
+  texture.needsUpdate = true;
+  return texture;
+}
+
+/** Heat shield face: rows of tiles with darker gaps, each a slightly different shade. Stylised; the real tile layout is not reproduced. */
+function heatShieldTexture(): THREE.DataTexture {
+  const size = 256;
+  const tiles = 13;
+  const data = new Uint8Array(size * size * 4);
+  for (let y = 0; y < size; y++) {
+    for (let x = 0; x < size; x++) {
+      const row = Math.floor((y / size) * tiles);
+      // Every other row is shifted by half a tile.
+      const across = (x / size) * tiles + (row % 2) / 2;
+      const down = (y / size) * tiles;
+      const edge = Math.min(across % 1, 1 - (across % 1), down % 1, 1 - (down % 1));
+      const tileNoise = Math.abs(Math.sin(Math.floor(across) * 127.1 + row * 311.7) * 43758.5453) % 1;
+      const r = Math.hypot(x / size - 0.5, y / size - 0.5) * 2;
+      const shade = (edge < 0.045 ? 0.42 : 0.74 + 0.2 * tileNoise) * (1 - 0.35 * r * r);
+      const c = Math.round(255 * shade);
+      data.set([c, c, c, 255], (y * size + x) * 4);
+    }
+  }
+  const texture = new THREE.DataTexture(data, size, size);
+  texture.colorSpace = THREE.SRGBColorSpace;
   texture.magFilter = THREE.LinearFilter;
   texture.minFilter = THREE.LinearMipmapLinearFilter;
   texture.generateMipmaps = true;
@@ -189,7 +237,8 @@ function plumeGeometry(exitRadiusM: number, tailRadiusM: number, lengthM: number
 
 export interface Vehicle {
   group: THREE.Group;
-  apply(pose: VehiclePose, flicker: number): void;
+  /** `flowTimeS` moves the streaks in the hot wake; hold it still for reduced motion. */
+  apply(pose: VehiclePose, flicker: number, flowTimeS: number): void;
 }
 
 function std(color: number, roughness: number, metalness = 0): THREE.MeshStandardMaterial {
@@ -562,21 +611,28 @@ export function createVehicle(spec: VehicleSpec): Vehicle {
   const canopyAboveM = RISER_PER_DIAMETER * spec.parachuteDiameterM;
 
   // Heat shield: a shallow, blunt cone under the stack (a 70° sphere-cone look).
-  const heatShieldMaterial = std(0x3d2b20, 0.85);
+  const heatShieldMaterial = std(0x6b4a36, 0.85);
+  heatShieldMaterial.map = heatShieldMaterial.emissiveMap = heatShieldTexture();
   heatShieldMaterial.emissive.set(0xff6a1f);
   const heatShield = shadowed(
     lathe([[0, -1.25], [0.6, -1.12], [AEROSHELL_RADIUS_M - 0.1, -0.42], [AEROSHELL_RADIUS_M, -0.3], [0, -0.3]], heatShieldMaterial),
   );
+  // Lay the tiles flat across the face, seen from the front, instead of around the axis.
+  const facePosition = heatShield.geometry.getAttribute("position");
+  const faceUv = heatShield.geometry.getAttribute("uv");
+  for (let i = 0; i < facePosition.count; i++) {
+    faceUv.setXY(i, 0.5 + facePosition.getX(i) / (2 * AEROSHELL_RADIUS_M), 0.5 + facePosition.getZ(i) / (2 * AEROSHELL_RADIUS_M));
+  }
   const plasma = new THREE.Mesh(
-    new THREE.SphereGeometry(AEROSHELL_RADIUS_M * 1.6, 48, 24, 0, Math.PI * 2, Math.PI / 2, Math.PI / 2),
+    new THREE.SphereGeometry(AEROSHELL_RADIUS_M * 1.13, 64, 24, 0, Math.PI * 2, Math.PI / 2, Math.PI / 2),
     plasmaMaterial,
   );
   plasma.scale.y = 0.55;
-  plasma.position.y = -0.7;
+  plasma.position.y = -0.2;
   // Wake: a long, faint cone of glowing gas behind the vehicle (stylised length).
   const wakeLengthM = 9 * AEROSHELL_RADIUS_M;
-  const wakeGeometry = new THREE.CylinderGeometry(AEROSHELL_RADIUS_M * 0.95, AEROSHELL_RADIUS_M * 0.35, wakeLengthM, 32, 1, true);
-  wakeGeometry.translate(0, wakeLengthM / 2 - 0.3, 0);
+  const wakeGeometry = new THREE.CylinderGeometry(AEROSHELL_RADIUS_M * 0.8, AEROSHELL_RADIUS_M * 1.1, wakeLengthM, 64, 1, true);
+  wakeGeometry.translate(0, wakeLengthM / 2 - 0.35, 0);
   const wake = new THREE.Mesh(wakeGeometry, wakeMaterial);
   heatShield.add(plasma, wake);
   heatShield.scale.setScalar(aeroshellScale);
@@ -592,6 +648,7 @@ export function createVehicle(spec: VehicleSpec): Vehicle {
     [0, 3.4],
   ];
   const backshellMaterial = std(0xd2ccc1, 0.75);
+  backshellMaterial.emissive.set(0xff7a33);
   backshellMaterial.map = backshellTexture(backshellProfile.length);
   const backshell = new THREE.Group();
   backshell.add(shadowed(lathe(backshellProfile, backshellMaterial, 64)));
@@ -624,11 +681,14 @@ export function createVehicle(spec: VehicleSpec): Vehicle {
 
   return {
     group,
-    apply(pose, flicker) {
+    apply(pose, flicker, flowTimeS) {
       heatShield.visible = pose.heatShieldShown;
       heatShield.position.y = -pose.heatShieldDropM;
-      heatShieldMaterial.emissiveIntensity = pose.heatGlow * 1.6;
+      // Hot surfaces brighten steeply, so well before the peak the shield is still dark.
+      heatShieldMaterial.emissiveIntensity = pose.heatGlow ** 2 * 1.5;
       plasmaUniforms.uStrength.value = pose.heatGlow;
+      plasmaUniforms.uTime.value = flowTimeS;
+      backshellMaterial.emissiveIntensity = pose.heatGlow * BACKSHELL_WARMTH;
       plasma.visible = pose.heatGlow > 0.01;
       wake.visible = plasma.visible;
 

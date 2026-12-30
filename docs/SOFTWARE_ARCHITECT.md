@@ -73,7 +73,7 @@ Rules:
 
 The JSON shape in `src/data/` is the project's main contract. Today:
 
-- top level: `mission`, `sources` (each `short`, `title`, `url`), `site` (`name`, `lat_deg`, `lon_deg_east`, `verified`, optional `note`), `time_reference`, `altitude_reference`, `entry_interface_utc`, `one_way_light_time_s`, `light_time_source`, `events`
+- top level: `mission`, `sources` (each `short`, `title`, `url`), `site` (`name`, `lat_deg`, `lon_deg_east`, `verified`, optional `note`), `time_reference`, `altitude_reference`, `entry_interface_utc`, `sky_time` (`utc`, `within_s`, `source`: touchdown at Mars, only for placing the Sun, Earth and stars), `one_way_light_time_s`, `light_time_source`, `events`
 - each event: `id`, `label`, `t_s`, `altitude_km`, `speed_km_s`, `verified`, `source` (starts with a listed source's `short` name, then the locator, such as "Way et al. 2022, Fig. 1, p. 2"; `parseMission` enforces the prefix), optional `note` (the quoted wording, and which parts are placeholders), optional `story` (a short plain-language note for visitors, in our own words) with `story_source` (cites a listed source; required with a story, and every event in a shipped mission file has one)
 - optional `track`: `source` (cites a listed source), `note`, and `points` (`t_s`, `altitude_km`, `speed_km_s`, in time order; extra fields such as `mode` are kept as data). When present, the readout's altitude and speed between events come from the track instead of the events
 

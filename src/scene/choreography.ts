@@ -164,7 +164,7 @@ export function vehiclePoseAt(times: EdlTimes, tS: number, kind: LandingKind = "
     backshellShown: afterBackshell === null || afterBackshell < BACKSHELL_SHOWN_S,
     backshellRiseM: afterBackshell === null ? 0 : 0.5 * BACKSHELL_RISE_M_S2 * afterBackshell ** 2,
     backshellSideM: afterBackshell === null ? 0 : BACKSHELL_SIDE_M_S * afterBackshell,
-    poweredShown: afterBackshell !== null || times.backshellSepS === null,
+    poweredShown: afterBackshell !== null,
     engines,
     upright: afterBackshell === null ? 0 : smooth(afterBackshell / TURN_UPRIGHT_S),
     cordM,

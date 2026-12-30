@@ -30,6 +30,9 @@ export interface Radar {
 const TRAIL = 180;
 /** Smallest view, so the last metres still fill the frame. */
 const MIN_SPAN_KM = 0.06;
+/** Height shown, as a share of the distance shown; and the room kept above the vehicle. */
+const HEIGHT_SHARE = 0.6;
+const HEADROOM = 1.25;
 /** The velocity arrow shows where the vehicle will be this many seconds from now. */
 const ARROW_S = 4;
 
@@ -62,11 +65,11 @@ export function createRadar(canvas: HTMLCanvasElement, colours: RadarColours): R
       trailLength = Math.min(trailLength + 1, TRAIL);
 
       // Square-ish frame around the spot and the vehicle; eases so it doesn't jump.
-      const want = Math.max(MIN_SPAN_KM, Math.abs(v.downrangeKm) * 2.4, v.altitudeKm * 1.25);
+      const want = Math.max(MIN_SPAN_KM, Math.abs(v.downrangeKm) * 2.4, (v.altitudeKm * HEADROOM) / HEIGHT_SHARE);
       spanKm += (want - spanKm) * 0.08;
       const pad = 8 * dpr;
       const groundY = h - pad;
-      const scale = Math.min((w - 2 * pad) / spanKm, (groundY - pad) / (spanKm * 0.6));
+      const scale = Math.min((w - 2 * pad) / spanKm, (groundY - pad) / (spanKm * HEIGHT_SHARE));
       const x = (km: number) => w / 2 + km * scale;
       const y = (km: number) => groundY - km * scale;
 

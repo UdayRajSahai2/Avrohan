@@ -145,6 +145,8 @@ src/
     state.ts          #   what is on show (landing, scene, replay clock, game on or off)
     stage.ts          #   the 3D view and openLanding(), the one place the landing changes
     replay.ts         #   play, pause, scrub, readout, story, event list; owns the replay clock
+    orbit.ts          #   looking around: drag, wheel, pinch and keys turn and zoom the camera
+    quality.ts        #   draws a coarser picture when frames are slow
     intro.ts          #   the first-visit window ("What is this?")
     storage.ts        #   values kept in this browser (localStorage)
     compare-dialog.ts #   the comparison chart and table (M4)
@@ -153,6 +155,7 @@ src/
   data/               # one JSON file per landing (perseverance, curiosity, insight), every event with verified + source
   timeline/           # WHAT happened WHEN: event types, current phase, interpolated altitude
                       # pure: no DOM, no three.js, no clock, no network
+                      # signal.ts: how far each step's radio signal has got towards Earth
                       # guide.ts: the guided replay's captions and speed
   flight/             # WHAT IF: the M5 descent model (ADR 0001); decisions in, a modelled descent out
                       # pure, like timeline/; imports nothing from this repo
@@ -168,10 +171,14 @@ src/
     mars.ts           #   Mars sphere, map alignment, generated near-ground detail
     maps.ts           #   bounds of the regional map crop
     sky.ts            #   sky dome shader, haze colour
+    ephemeris.ts      #   pure: a UTC time in, the Sun's, Earth's and stars' directions out
+    stars.ts          #   the real stars (public/stars.bin)
+    earth.ts          #   the Earth dot and its label
     terrain.ts        #   each site's elevation (and image) patch, loaded after the first frame
     rocks.ts          #   generated rock scatter around the landing spot
     dust.ts           #   engine dust near the ground
 public/textures/      # Mars surface textures (2k or below): Jezero, and Gale/Elysium regional crops, committed with their credit
+public/stars.bin      # the naked-eye stars, made by scripts/prepare-stars.mjs
 public/terrain/       # Jezero, Gale and InSight-site heights, grids and images, made by scripts/prepare-terrain.mjs
 scripts/              # one-off Node scripts for data prep; never run in the browser
 docs/                 # agent role guides, roadmap, data sources, known limits

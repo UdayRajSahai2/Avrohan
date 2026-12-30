@@ -63,6 +63,12 @@ describe("vehiclePoseAt", () => {
     expect(p.chuteOpen).toBe(0);
     expect(p.cordM).toBe(0);
   });
+
+  it("keeps the rover and descent stage hidden while the back shell has not separated (the game before staging)", () => {
+    const p = vehiclePoseAt({ ...times, backshellSepS: null, skycraneS: null, touchdownS: null }, 300);
+    expect(p.backshellShown).toBe(true);
+    expect(p.poweredShown).toBe(false);
+  });
 });
 
 describe("dustAt", () => {

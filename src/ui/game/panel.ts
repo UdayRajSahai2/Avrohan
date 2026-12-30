@@ -14,7 +14,7 @@ export const gameRetry = byId<HTMLButtonElement>("game-retry");
 const gamePicker = byId<HTMLDivElement>("game-picker");
 const gameBriefing = byId<HTMLDivElement>("game-briefing");
 const gameResult = byId<HTMLDivElement>("game-result");
-const coachBox = byId<HTMLDivElement>("game-coach");
+export const coachBox = byId<HTMLDivElement>("game-coach");
 
 export function showPanel(part: "picker" | "briefing" | "flight" | "result") {
   gameBriefing.hidden = part !== "briefing";

@@ -7,7 +7,7 @@ It replays three real landings:
 | Landing | Date | Site | Touchdown | How it landed |
 | --- | --- | --- | --- | --- |
 | Mars 2020 / **Perseverance** | 18 Feb 2021 | Jezero Crater | E+419 s | Parachute, then a rocket-powered "sky crane" lowered the rover on cords |
-| Mars Science Laboratory / **Curiosity** | 6 Aug 2012 | Gale Crater | E+431.5 s | The same sky crane design, the first to fly |
+| Mars Science Laboratory / **Curiosity** | 6 Aug 2012 | Gale Crater | E+431.6 s | The same sky crane design, the first to fly |
 | **InSight** | 26 Nov 2018 | Elysium Planitia | E+348.1 s | Parachute, then the lander fired its own rockets and set down on three legs |
 
 The goal is that a visitor comes away knowing **what really happened, and when**. The order of priorities is **true first, clear second, beautiful third**.
@@ -33,10 +33,11 @@ An occasional **E−** time means *before* entry (for example, the cruise stage 
 
 - **Play / pause:** the Play button or **Space**.
 - **Scrub:** drag the timeline slider; it runs from E+0 to touchdown.
+- **Look around:** drag the 3D view (or **Shift** + arrows) to turn, scroll, pinch or **+** / **−** to zoom.
 - **Step:** **←** / **→** jump to the previous or next event; you can also click any step in the event list.
 - **First visit:** a short window says what the landing was and offers to show it or let you fly it. **What is this?** in the top bar brings it back.
 - **Speed:** Guided, 1× (real time), 4× or 10×. Guided tells the landing in sourced captions and sets the speed so each can be read; it says how fast it is playing.
-- **Camera:** Chase (behind the vehicle), Side (profile) or Ground (looking up from the landing site).
+- **Camera:** Chase (behind the vehicle), Side (profile) Ground (looking up from the landing site) or Earth (towards where Earth was). The Sun, Earth and stars are where they really were that day.
 - **Landing:** switch between Perseverance, Curiosity and InSight in the top bar. The page doesn't reload, and the address keeps `?mission=perseverance|curiosity|insight` so links and the Back button work.
 - **Compare landings:** opens a chart of all three missions' altitude against time, with a table of the moments they share.
 - **Land it yourself:** fly Perseverance's last minutes. A short prologue shows why it can't be flown from Earth: everything you see is 11 min 22 s old and every command takes as long again to arrive. Then you fly it on board, over five Perseverance levels and one each for Curiosity and InSight: Space opens the parachute, drops the heat shield and cuts loose; ↑ fires the engines (level 1 brakes for you) and ← → steer onto the spot, on a fuel budget, with gusts on the harder levels. Before each landing a briefing explains the steps, and on the early levels a timing bar counts down to each one and slows time as it nears; every press is graded Perfect, Good, Early or Late against what Perseverance really did. Touch down softly for points and up to three stars, which unlock the next level; R retries at once. The scorecard puts your decisions beside the real ones and their sources. Heights and speeds come from a simple model fitted to the real flight and are marked "(model)"; fuel, safe speeds, gusts and points are game rules (see [`docs/known-limits.md`](docs/known-limits.md)).

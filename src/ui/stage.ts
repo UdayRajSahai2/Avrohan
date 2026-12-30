@@ -4,7 +4,9 @@ import { createDescentScene, type DescentScene, type DescentSceneOptions } from 
 import { bearingDeg } from "../timeline/timeline";
 import { byId, cssVar, reducedMotion } from "./dom";
 import { LANDINGS, type LandingId } from "./landings";
-import { refreshReplayText, setPlaying, showLandingText, syncScrub } from "./replay";
+import { resetOrbit } from "./orbit";
+import { applyRenderScale } from "./quality";
+import { refreshReplayText, setPlaying, showLandingText, syncScrub, updateCaptionLift } from "./replay";
 import { app, NO_SCENE, T_START_S } from "./state";
 
 const loader = byId<HTMLDivElement>("loader");
@@ -42,6 +44,10 @@ export function sceneOptions(): DescentSceneOptions {
     vehicle: landing.vehicle,
     reducedMotion,
     spotColour: cssVar("--accent"),
+    skyUtcMs: Date.parse(mission.sky_time.utc),
+    starsUrl: `${import.meta.env.BASE_URL}stars.bin`,
+    labelColour: cssVar("--ink"),
+    labelFont: cssVar("--font-sans"),
     times: {
       peakHeatS: timeOf("peak-heat") ?? landing.peakHeatS,
       chuteS,
@@ -106,9 +112,12 @@ export function openLanding(id: LandingId) {
   // Side on in the game, so → moves the vehicle right.
   app.scene.setView(app.gameOn ? "side" : app.view);
   app.scene.resize();
+  applyRenderScale();
+  resetOrbit();
 
   app.tS = T_START_S;
   setPlaying(false);
   syncScrub();
   refreshReplayText();
+  updateCaptionLift();
 }

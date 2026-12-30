@@ -198,7 +198,7 @@ describe("engines", () => {
 describe("the model with each spacecraft's real timing", () => {
   it("lands Curiosity and InSight within 100 m of their sites, close to their real touchdown times", () => {
     const cases = [
-      { id: "curiosity", touchdownS: 431.5 }, // back shell separation + Table 1's 55.6 s powered descent (Way et al. 2013)
+      { id: "curiosity", touchdownS: 431.6 }, // JPL timeline 2012; Way et al. 2013 agree within 0.1 s
       { id: "insight", touchdownS: 348.1 }, // Maddock et al. 2020, Table 3
     ];
     for (const c of cases) {

@@ -196,9 +196,12 @@ export function loadColourMap(url: string, maxAnisotropy: number): Promise<THREE
   });
 }
 
+/** How far the globe runs on under the terrain patch (about 0.6 km), so no sky shows through the joint. */
+const HOLE_INSET_DEG = 0.01;
+
 export interface MarsGlobe {
   mesh: THREE.Mesh;
-  /** Stops drawing the globe inside a lat/lon box (where the terrain patch lies). */
+  /** Stops drawing the globe inside a lat/lon box (where the terrain patch lies), short of its edges. */
   hide(box: Omit<MarsMap, "url">): void;
 }
 
@@ -250,8 +253,8 @@ export function createMars(latDeg: number, lonDegEast: number, map: Omit<MarsMap
   return {
     mesh,
     hide(box) {
-      const a = mapUv(map, box.latSouthDeg, box.lonWestDeg);
-      const b = mapUv(map, box.latNorthDeg, box.lonEastDeg);
+      const a = mapUv(map, box.latSouthDeg + HOLE_INSET_DEG, box.lonWestDeg + HOLE_INSET_DEG);
+      const b = mapUv(map, box.latNorthDeg - HOLE_INSET_DEG, box.lonEastDeg - HOLE_INSET_DEG);
       hole.value.set(a.u, a.v, b.u, b.v);
     },
   };
