@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { formatAltitude, formatDuration, formatElapsed, formatSpeed, speakElapsed } from "./format";
+import { formatAltitude, formatDuration, formatElapsed, formatSpeed, formatSpeedKmH, speakElapsed } from "./format";
 
 describe("formatElapsed", () => {
   it("marks time after entry with a plus and before entry with a true minus sign", () => {
@@ -48,5 +48,14 @@ describe("formatSpeed", () => {
     expect(formatSpeed(0.42)).toBe("420 m/s");
     expect(formatSpeed(0.00075)).toBe("0.8 m/s");
     expect(formatSpeed(0)).toBe("0.0 m/s");
+  });
+});
+
+describe("formatSpeedKmH", () => {
+  it("gives three figures, two below 10 km/h", () => {
+    expect(formatSpeedKmH(5.3336)).toBe("19,200 km/h");
+    expect(formatSpeedKmH(0.442)).toBe("1,590 km/h");
+    expect(formatSpeedKmH(0.00075)).toBe("2.7 km/h");
+    expect(formatSpeedKmH(0)).toBe("0 km/h");
   });
 });

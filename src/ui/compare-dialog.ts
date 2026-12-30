@@ -49,20 +49,34 @@ function fillTable() {
   }
 }
 
+let loading = false;
 let chart: { resize(widthPx: number, heightPx: number): void } | null = null;
 async function openCompare() {
   pause();
   dialog.showModal();
-  if (chart) return;
-  const { createCompareChart } = await import("../chart/compare");
+  if (chart || loading) return;
+  loading = true;
+  const failed = byId<HTMLParagraphElement>("compare-failed");
+  failed.hidden = true;
+  let module: typeof import("../chart/compare");
+  try {
+    module = await import("../chart/compare");
+  } catch (err: unknown) {
+    console.warn("The comparison chart failed to load; showing the table only.", err);
+    failed.hidden = false;
+    return;
+  } finally {
+    loading = false;
+  }
   const aligned = alignAltitudes(COMPARED.map((id) => sourcedAltitudes(LANDINGS[id].mission.events)));
-  chart = createCompareChart(
+  chart = module.createCompareChart(
     chartBox,
     {
       ...aligned,
       lines: COMPARED.map((id) => ({ label: LANDINGS[id].label, colour: cssVar(`--mission-${id}`), dash: LANDINGS[id].dash })),
       ink: cssVar("--ink"),
       grid: cssVar("--chart-grid"),
+      fontFamily: cssVar("--font-sans"),
       formatTime: (t) => `${Math.round(t)} s`,
       formatAltitude,
     },

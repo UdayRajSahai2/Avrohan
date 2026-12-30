@@ -28,6 +28,8 @@ export interface EdlMission {
   time_reference: string;
   altitude_reference: string;
   entry_interface_utc: string | null;
+  /** The moment of touchdown at Mars in UTC, good to `within_s`: places the Sun, Earth and stars, nothing else. */
+  sky_time: { utc: string; within_s: number; source: string };
   /** Mars to Earth on landing day, in seconds; null if not sourced. */
   one_way_light_time_s: number | null;
   light_time_source: string | null;
@@ -78,7 +80,7 @@ export function parseMission(data: unknown): EdlMission {
     throw new Error(`Invalid mission file: ${why}`);
   };
   if (!isObj(data)) return fail("not an object");
-  const { site, events, sources, intro } = data;
+  const { site, events, sources, intro, sky_time: skyTime } = data;
   if (!isStr(data.mission)) fail("mission must be text");
   if (!isStr(data.about)) fail("about must be text");
   if (!Array.isArray(sources) || sources.length === 0) return fail("sources must be a non-empty list");
@@ -97,6 +99,9 @@ export function parseMission(data: unknown): EdlMission {
   }
   if (!isStrOrNull(data.entry_interface_utc) || !isStrOrNull(data.light_time_source)) {
     fail("entry_interface_utc and light_time_source must be text or null");
+  }
+  if (!isObj(skyTime) || !isStr(skyTime.utc) || !Number.isFinite(Date.parse(skyTime.utc)) || !isNum(skyTime.within_s) || !cites(skyTime.source)) {
+    fail("sky_time needs a utc date, within_s and a source that starts with a listed source");
   }
   if (!isNumOrNull(data.one_way_light_time_s)) fail("one_way_light_time_s must be a number or null");
   if (data.one_way_light_time_s !== null && !cites(data.light_time_source)) {

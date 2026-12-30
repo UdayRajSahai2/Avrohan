@@ -35,6 +35,11 @@ export function formatAltitude(altitudeKm: number): string {
   return `${(altitudeKm * 1000).toFixed(0)} m`;
 }
 
+/** "19,200 km/h", to three figures: the same speed in an everyday unit. */
+export function formatSpeedKmH(speedKmS: number): string {
+  return `${Number((speedKmS * 3600).toPrecision(speedKmS * 3600 < 10 ? 2 : 3)).toLocaleString("en-US")} km/h`;
+}
+
 /** km/s above 1 km/s, m/s below. */
 export function formatSpeed(speedKmS: number): string {
   if (speedKmS >= 1) return `${speedKmS.toFixed(2)} km/s`;

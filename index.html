@@ -65,7 +65,7 @@
           <span class="gloss"><span lang="hi">अवरोहण</span> · descent</span>
           <span class="visually-hidden">: Mars landing replay and game</span>
         </h1>
-        <button id="intro-open" class="btn-secondary" type="button">What is this?</button>
+        <button id="intro-open" class="btn-quiet" type="button">What is this?</button>
         <div class="nav-actions">
           <nav id="missions" class="switch" aria-label="Landing">
             <span class="nav-label" aria-hidden="true">Landing</span>
@@ -81,7 +81,7 @@
           <summary>
             <span id="info-title"></span>
             <span id="info-site"></span>
-            <span class="info-hint">Readout, about and sources</span>
+            <span class="info-hint">About, details and sources</span>
           </summary>
           <div class="info-body">
             <details id="about">
@@ -95,6 +95,7 @@
               <p class="credit" id="credit-data">Data:</p>
               <p class="credit">Mars map: <a href="https://www.solarsystemscope.com/textures/" rel="noopener noreferrer">Solar System Scope</a>, from NASA data (<a href="https://creativecommons.org/licenses/by/4.0/" rel="noopener noreferrer">CC BY 4.0</a>)</p>
               <p class="credit" id="credit-terrain"></p>
+              <p class="credit">Stars: <a href="http://tdc-www.harvard.edu/catalogs/bsc5.html" rel="noopener noreferrer">Yale Bright Star Catalogue</a>, 5th edition (Hoffleit and Warren 1991). Sun and Earth: computed from <a href="https://ssd.jpl.nasa.gov/planets/approx_pos.html" rel="noopener noreferrer">JPL orbital elements</a></p>
             </details>
           </div>
         </details>
@@ -104,7 +105,9 @@
         <label><input type="radio" name="view" value="chase" checked /> Chase</label>
         <label><input type="radio" name="view" value="side" /> Side</label>
         <label><input type="radio" name="view" value="ground" /> Ground</label>
+        <label><input type="radio" name="view" value="earth" /> Earth</label>
         <p id="view-note"></p>
+        <button id="view-reset" class="btn-secondary" type="button" hidden>Reset the camera</button>
       </fieldset>
       <details id="story" class="panel">
         <summary><h2 id="story-title"></h2><span class="story-hint">What happens here, and why</span></summary>
@@ -122,9 +125,22 @@
         </div>
       </section>
       <section id="timeline" class="full-bleed" aria-label="Landing timeline">
+        <div id="telemetry">
+          <dl id="gauges">
+            <div><dt>Altitude <span class="tag">illustrative</span></dt><dd id="t-altitude"></dd></div>
+            <div><dt>Speed <span class="tag">illustrative</span></dt><dd><span id="t-speed"></span> <span id="t-speed-kmh" class="gauge-also"></span></dd></div>
+            <div><dt>Since entry <span class="tag">at Mars</span></dt><dd id="clock">E+0 s</dd></div>
+          </dl>
+          <div id="signal">
+            <p id="signal-text"></p>
+            <div id="signal-track" aria-hidden="true"><span>Mars</span><span id="signal-path"></span><span>Earth</span></div>
+          </div>
+        </div>
         <button id="play" class="btn-primary" type="button">Play</button>
-        <input id="scrub" type="range" min="0" max="1000" value="0" aria-label="Time since atmospheric entry" />
-        <span id="clock">E+0 s</span>
+        <div id="scrub-box">
+          <div id="ticks" aria-hidden="true"></div>
+          <input id="scrub" type="range" min="0" max="1" step="0.1" value="0" aria-label="Time since atmospheric entry" />
+        </div>
         <fieldset id="speed" class="switch">
           <legend class="visually-hidden">Playback speed</legend>
           <label><input type="radio" name="speed" value="guided" /> Guided</label>
@@ -132,7 +148,7 @@
           <label><input type="radio" name="speed" value="4" /> 4×</label>
           <label><input type="radio" name="speed" value="10" /> 10×</label>
         </fieldset>
-        <button id="compare-open" class="btn-secondary" type="button">Compare landings</button>
+        <button id="compare-open" class="btn-secondary" type="button">Compare<span class="btn-more"> landings</span></button>
         <ol id="events" aria-label="Landing steps: choose one to jump to it"></ol>
       </section>
       <section id="game" class="full-bleed" aria-labelledby="game-title" hidden>
@@ -221,20 +237,19 @@
         </details>
       </section>
       <footer id="site-footer" class="full-bleed">
-        <p id="keys"><kbd>Space</kbd> play or pause · <kbd>←</kbd> <kbd>→</kbd> previous or next step · real time is 1×</p>
+        <p id="keys"><kbd>Space</kbd> play or pause · <kbd>←</kbd> <kbd>→</kbd> step · drag or <kbd>Shift</kbd> + arrows to look around · scroll or <kbd>+</kbd> <kbd>−</kbd> to zoom · real time is 1×</p>
         <p class="made">Made with <span class="heart" aria-hidden="true">♥</span><span class="visually-hidden">love</span> by Uday Raj Sahai</p>
       </footer>
     </div>
-    <dialog id="intro" aria-labelledby="intro-title">
+    <dialog id="intro" aria-labelledby="intro-title" closedby="any">
       <button id="intro-close" class="btn-close" type="button" aria-label="Close">×</button>
       <p class="intro-kicker">A true story, replayed in 3D</p>
       <h2 id="intro-title"></h2>
-      <h3>The mission</h3>
-      <p id="intro-mission"></p>
-      <h3>The stakes</h3>
-      <p id="intro-stakes"></p>
-      <h3>The problem</h3>
-      <p id="intro-problem"></p>
+      <div class="intro-parts">
+        <section><h3>The mission</h3><p id="intro-mission"></p></section>
+        <section><h3>The stakes</h3><p id="intro-stakes"></p></section>
+        <section><h3>The problem</h3><p id="intro-problem"></p></section>
+      </div>
       <div class="intro-actions">
         <button id="intro-watch" class="btn-primary" type="button" autofocus>Watch how it landed</button>
         <button id="intro-game" class="btn-secondary" type="button">Try landing it yourself</button>
@@ -242,10 +257,10 @@
       <p class="credit" id="intro-source"></p>
       <p class="credit">
         Every caption names the document its facts come from. The 3D view is our own illustration of the
-        landing, not footage.
+        landing, not footage. The Sun, Earth and stars are where they really were that day.
       </p>
     </dialog>
-    <dialog id="compare" aria-labelledby="compare-title">
+    <dialog id="compare" aria-labelledby="compare-title" closedby="any">
       <div class="compare-head">
         <h2 id="compare-title">Three Mars landings, side by side</h2>
         <button id="compare-close" class="btn-secondary" type="button">Close</button>
@@ -257,6 +272,7 @@
         differently (see "How each mission measures height").
       </p>
       <div id="compare-chart" aria-hidden="true"></div>
+      <p id="compare-failed" class="compare-note" hidden>The chart couldn't load. The table below has the same key moments.</p>
       <table id="compare-table">
         <caption>Key moments, as flown</caption>
         <thead>
@@ -274,6 +290,7 @@
       readout and step-by-step stories still work.
     </p>
     <p id="announce" class="visually-hidden" aria-live="polite"></p>
+    <noscript><p id="no-script">Avrohan needs JavaScript to replay the landings.</p></noscript>
     <script type="module" src="/src/main.ts"></script>
   </body>
 </html>

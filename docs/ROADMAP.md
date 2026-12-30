@@ -11,7 +11,7 @@ This is sized as a 4 to 6 week side project, worked on alongside Kaksha.
 - [x] Fill `src/data/perseverance-edl.json` from the Mars 2020 Landing Press Kit.
 - [x] Set `verified` and `source` on each event the press kit covers; record what is still a placeholder.
 - [x] Replace the press kit's planned values with as-flown ones: Way et al. 2022 (Fig. 1, Tables 1 and 7) and Karlgaard et al. 2022. Every event is now checked, and the landing site comes from HiRISE.
-- [ ] Fill in `entry_interface_utc` (no source to the second yet).
+- [ ] Fill in `entry_interface_utc`: done for Curiosity (JPL timeline); no source to the second yet for Perseverance and InSight.
 - [x] Add speed to the readout. Show both the spacecraft time at Mars and the Earth-received time (11 min 22 s light delay, press kit p. 14).
 - [x] Check the mission file at load (`parseMission`).
 - [x] Unit tests for `src/timeline/` and every mission file (Vitest 5.1.1; `pnpm check` is the gate).
@@ -68,6 +68,16 @@ First visitors said they couldn't tell what the site is. See the facts' sources 
 - [x] A guided replay ("Guided" in the speed switch): a sourced caption per key moment, in plain words, with the speed set so each can be read. The × in its corner leaves it at any time.
 - [ ] Show it to two or three people for ten seconds and ask what the site does.
 - [ ] Optional narration of the captions, off until asked for.
+
+## M7: The real sky (requested 2026-12-30)
+An open request for a more beautiful, polished page that stays true.
+- [x] The Sun, Earth and stars where they really were at each landing, computed from published elements and a star catalogue; an Earth camera view.
+- [x] A live strip of each step's signal on its way to Earth.
+- [x] Large altitude, speed and clock readouts; event marks on the scrubber; a step rail; a new type and corner scale in `tokens.css`.
+- [x] Look around by dragging, scrolling, pinching or with the keyboard; eased camera changes.
+- [x] Draw only when something changes, and a coarser picture when the computer can't keep up.
+- [ ] Confirm the terms of the Bright Star Catalogue.
+- [ ] Remake `public/og-image.png`, which still shows the old look.
 
 ## Later
 - Chandrayaan-3 lunar landing.

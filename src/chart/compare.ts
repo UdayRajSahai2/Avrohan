@@ -18,6 +18,8 @@ export interface CompareChartOptions {
   /** Colours for text and grid, from the page's palette. */
   ink: string;
   grid: string;
+  /** Font family for the axes, from the page's tokens. */
+  fontFamily: string;
   formatTime: (tS: number) => string;
   formatAltitude: (altitudeKm: number) => string;
 }
@@ -31,14 +33,14 @@ export interface CompareChart {
 const ASINH_LINEAR_KM = 0.01;
 const isDecade = (v: number) => v === 0 || (v > 0 && Math.abs(Math.log10(v) - Math.round(Math.log10(v))) < 1e-9);
 const decadesOnly = (_u: uPlot, splits: number[]) => splits.map((s) => (isDecade(s) ? s : null));
-const FONT = '11px ui-monospace, "Cascadia Mono", Consolas, monospace';
 
 /**
  * Altitude against time for several landings, drawn by uPlot into `target`.
  * Points mark the sourced values; the lines between them are straight joins.
  */
 export function createCompareChart(target: HTMLElement, o: CompareChartOptions, widthPx: number, heightPx: number): CompareChart {
-  const axis = { stroke: o.ink, font: FONT, labelFont: FONT, grid: { stroke: o.grid, width: 1 }, ticks: { stroke: o.grid, width: 1 } };
+  const font = `12px ${o.fontFamily}`;
+  const axis = { stroke: o.ink, font, labelFont: font, grid: { stroke: o.grid, width: 1 }, ticks: { stroke: o.grid, width: 1 } };
   const plot = new uPlot(
     {
       width: widthPx,

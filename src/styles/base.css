@@ -18,8 +18,8 @@ summary { cursor: pointer; }
 }
 
 kbd {
-  font: inherit; font-size: 0.85em; padding: 0 var(--space-1); color: var(--ink);
-  border: var(--border) var(--muted); border-radius: var(--radius);
+  font: inherit; font-size: 0.85em; padding: 0 var(--space-2); color: var(--ink);
+  border: var(--border) var(--line-strong); border-radius: var(--radius-small);
 }
 
 /* Buttons. Primary: filled accent. Secondary: outlined. */
@@ -27,35 +27,49 @@ kbd {
   font: inherit; min-height: var(--control-min); padding: var(--space-2) var(--space-6);
   border-radius: var(--radius); cursor: pointer;
 }
-.btn-primary { font-size: var(--text-md); color: var(--on-accent); background: var(--accent); border: 0; padding-inline: var(--space-8); }
+.btn-primary { font-size: var(--text-md); font-weight: var(--weight-bold); color: var(--on-accent); background: var(--accent); border: 0; padding-inline: var(--space-8); }
 .btn-primary kbd { margin-left: var(--space-3); color: var(--on-accent); border-color: rgb(var(--rgb-night) / 0.5); }
-.btn-secondary { font-size: var(--text-sm); color: var(--ink); background: none; border: var(--border) var(--muted); }
+.btn-primary:hover { background: var(--accent-bright); }
+.btn-secondary { font-size: var(--text-sm); color: var(--ink); background: var(--fill-subtle); border: var(--border) var(--line-strong); }
 .btn-secondary:hover { border-color: var(--ink); }
 .btn-secondary[aria-pressed="true"] { color: var(--accent); border-color: var(--accent); }
+
+/* Quiet: a button that reads as a link, for the least pressing thing in a row. */
+.btn-quiet {
+  font: inherit; font-size: var(--text-sm); min-height: var(--control-min); padding: var(--space-2) var(--space-4);
+  color: var(--muted); background: none; border: 0; border-radius: var(--radius); cursor: pointer;
+}
+.btn-quiet:hover { color: var(--ink); background: var(--fill-subtle); }
 
 /* Close: an × in the top right corner. Sticky, so it stays there when the text scrolls. */
 .btn-close {
   position: sticky; top: 0; z-index: var(--z-coach); float: right; width: var(--control-close); height: var(--control-close); padding: 0;
   font: inherit; font-size: var(--text-2xl); line-height: 1; color: var(--ink); background: var(--dialog);
-  border: var(--border) var(--muted); border-radius: var(--radius); cursor: pointer;
+  border: var(--border) var(--line-strong); border-radius: var(--radius); cursor: pointer;
 }
 .btn-close:hover { border-color: var(--ink); }
 
 /* Segmented switch (camera, speed, landing): native radios or links, so arrow keys and
    screen readers work as usual; the current one is filled. */
-.switch { margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: var(--space-2); border: 0; font-size: var(--text-sm); }
+.switch { margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: var(--space-1); border: 0; font-size: var(--text-sm); }
 .switch label, .switch a {
   position: relative; display: inline-flex; align-items: center; min-height: var(--control-min);
   padding: var(--space-2) var(--space-6); color: var(--ink); text-decoration: none;
-  border: var(--border) var(--muted); border-radius: var(--radius); cursor: pointer;
+  border: var(--border) transparent; border-radius: var(--radius); cursor: pointer;
 }
 /* The radio stays in the page for keyboard and screen readers; the label is what you see. */
 .switch input { position: absolute; opacity: 0; inset: 0; margin: 0; cursor: pointer; }
-.switch a:hover { border-color: var(--ink); }
+.switch a:hover, .switch label:hover { background: var(--fill); }
 .switch label:has(input:checked), .switch a[aria-current="page"] { color: var(--on-accent); background: var(--accent); border-color: var(--accent); }
 
+/* Windows high contrast drops backgrounds, so what is chosen or played gets a system colour. */
+@media (forced-colors: active) {
+  .switch label:has(input:checked), .switch a[aria-current="page"] { forced-color-adjust: none; color: HighlightText; background: Highlight; }
+  .btn-primary, .btn-quiet { border: var(--border) ButtonText; }
+}
+
 /* A panel over the 3D view: dark backing so text stays readable over the bright sky. */
-.panel { padding: var(--space-6) var(--space-8); background: var(--surface-panel); border-radius: var(--radius); }
+.panel { padding: var(--space-6) var(--space-8); background: var(--surface-panel); border: var(--border) var(--line-subtle); border-radius: var(--radius-large); }
 
 /* Small print: sources and credits. */
 .credit { margin: var(--space-4) 0 0; max-width: var(--measure); font-size: var(--text-xs); }
@@ -63,7 +77,7 @@ kbd {
 
 /* Touch: every control at least 44 px tall. */
 @media (hover: none) and (pointer: coarse) {
-  .btn-primary, .btn-secondary, .switch label, .switch a { min-height: var(--touch-min); }
+  .btn-primary, .btn-secondary, .btn-quiet, .switch label, .switch a { min-height: var(--touch-min); }
   /* Card headers: a 44 px target. Padding, not line height, so a header that wraps stays one block. */
   summary { min-height: var(--touch-min); padding-block: var(--space-4); line-height: var(--leading-snug); }
   .btn-close { width: var(--touch-min); height: var(--touch-min); }

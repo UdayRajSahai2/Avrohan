@@ -52,6 +52,11 @@
   "time_reference": "Seconds after atmospheric entry interface (E+), spacecraft event time at Mars, as flown. Maddock et al. 2020 Table 3 gives times to a tenth of a second. Earth-received time adds the one-way light time on landing day (JPL milestones).",
   "altitude_reference": "Above ground level after entry: Korzun et al. 2020 Fig. 1 states 'All other altitudes referenced to ground level', and Maddock et al. 2020 Table 3 uses the same team's convention without restating it. Exception: the entry altitude (125 km) is entry interface as defined, 'referenced to equatorial radius' (Korzun et al. 2020, Fig. 1).",
   "entry_interface_utc": null,
+  "sky_time": {
+    "utc": "2018-11-26T19:44:41Z",
+    "within_s": 60,
+    "source": "JPL milestones: '11:47 a.m. PST (2:47 p.m. EST) - Atmospheric entry', as heard on Earth, minus the 8 min 7 s light time, plus the 348 s from entry to touchdown. To the minute; used only to place the Sun, Earth and stars"
+  },
   "one_way_light_time_s": 487,
   "light_time_source": "JPL milestones: 'The one-way time for a signal to reach Earth from Mars is eight minutes and seven seconds on Nov. 26.' (8 min 7 s = 487 s)",
   "events": [

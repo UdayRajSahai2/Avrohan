@@ -36,6 +36,11 @@
   "time_reference": "Seconds after atmospheric entry interface (E+), spacecraft event time at Mars, as flown. Way et al. 2022 Fig. 1 gives times to the second. Earth received each event 11 min 22 s later.",
   "altitude_reference": "Above ground level (AGL), as Way et al. 2022 reports it ('Altitudes reported in Above Ground Level (AGL)', Fig. 1, p. 2). Exception: the entry altitude (128.22 km) is the MOLA altitude at entry interface (Karlgaard et al. 2022, p. 12), about 2,000 km before the landing site.",
   "entry_interface_utc": null,
+  "sky_time": {
+    "utc": "2021-02-18T20:43:38Z",
+    "within_s": 60,
+    "source": "Press kit p. 14: 'Time of Mars landing: Feb. 18, 2021, 3:55 p.m. EST', as heard on Earth, minus the 11 min 22 s light time. To the minute; used only to place the Sun, Earth and stars"
+  },
   "one_way_light_time_s": 682,
   "light_time_source": "Press kit p. 14 and p. 20: 'about 11 minutes, 22 seconds' on Feb. 18, 2021",
   "_notes": [

@@ -14,6 +14,7 @@
     "Times, altitudes and speeds are as flown (reconstructed or telemetered), from Way et al. 2013 unless a source says otherwise. Speeds are planet-relative.",
     "Way et al. 2013 gives times as seconds after TZERO, with 'atmospheric Entry Interface (EI) occurred 540.0 s following TZERO' (p. 5). Event times here are those values minus 540 s.",
     "Only altitudes the papers give as height above the ground are used. The scorecard's altitudes at parachute deploy, heat shield jettison and back shell separation in Table 1 (7.543, 5.360 and -2.833 km) are relative to the Mars reference surface, not the ground, so those events carry no altitude here.",
+    "entry_interface_utc is 'Atmospheric Entry' [10:10:45.7 PM], 'Time of Event Occurrence at Mars (PDT)', Aug. 5, plus 7 h (JPL timeline 2012).",
     "There is no reconstructed track with dense points, so the comparison chart joins these events with straight lines."
   ],
   "sources": [
@@ -31,6 +32,11 @@
       "short": "Press kit",
       "title": "NASA, Mars Science Laboratory Landing Press Kit, July 2012",
       "url": "https://www.jpl.nasa.gov/news/press_kits/MSLLanding.pdf"
+    },
+    {
+      "short": "JPL timeline 2012",
+      "title": "Timeline of Major Mission Events During Curiosity's Landing, NASA Jet Propulsion Laboratory, 9 Aug 2012",
+      "url": "https://www.jpl.nasa.gov/news/timeline-of-major-mission-events-during-curiositys-landing/"
     },
     {
       "short": "NASA Photojournal",
@@ -52,7 +58,12 @@
   },
   "time_reference": "Seconds after atmospheric entry interface (E+), spacecraft event time at Mars, as flown: Way et al. 2013's seconds after TZERO minus 540 s. Earth received each event about 13.8 minutes later.",
   "altitude_reference": "Above ground level, where Way et al. 2013 gives a height above the ground (radar altitude 'hAGL', back shell separation and rover separation heights in the powered descent part of Table 1). Exception: the entry altitude (125 km) is the paper's rounded 'above the surface' figure for entry interface, more than 600 km before the landing site.",
-  "entry_interface_utc": null,
+  "entry_interface_utc": "2012-08-06T05:10:45.7Z",
+  "sky_time": {
+    "utc": "2012-08-06T05:17:57.3Z",
+    "within_s": 1,
+    "source": "JPL timeline 2012: '[10:17:57.3 PM] Touchdown', time of event at Mars, PDT on Aug. 5 (UTC − 7 h). Used only to place the Sun, Earth and stars"
+  },
   "one_way_light_time_s": 828,
   "light_time_source": "Press kit p. 6 and p. 32: 'the signal takes 13.8 minutes to cross at light speed' on landing day (13.8 min = 828 s, given to a tenth of a minute)",
   "events": [
@@ -215,12 +226,12 @@
     {
       "id": "touchdown",
       "label": "Touchdown",
-      "t_s": 431.5,
+      "t_s": 431.6,
       "altitude_km": 0,
       "speed_km_s": 0.0006,
-      "verified": false,
-      "source": null,
-      "note": "Time derived, not stated: back shell separation (915.92 s after TZERO, p. 11) plus Table 1's 'Powered Descent Duration' of 55.6 s (p. 16), taking powered descent to run from back shell separation to touchdown as p. 11 describes. Speed: Table 1's 'TD Vertical Velocity' 0.6 m/s (horizontal 0.12 m/s). Altitude is 0 by definition.",
+      "verified": true,
+      "source": "JPL timeline 2012; Way et al. 2013, Table 1, p. 16",
+      "note": "Time: JPL timeline, at Mars, 'Touchdown' 10:17:57.3 PM minus 'Atmospheric Entry' 10:10:45.7 PM (PDT) = 431.6 s. Way et al. 2013 agree within 0.1 s (431.5 s): back shell separation (915.92 s after TZERO, p. 11) plus Table 1's 'Powered Descent Duration' of 55.6 s (p. 16), taking powered descent to run from back shell separation to touchdown as p. 11 describes. Speed: Table 1's 'TD Vertical Velocity' 0.6 m/s (horizontal 0.12 m/s). Altitude is 0 by definition.",
       "story": "Lowered by sky crane from 21.5 m up, the rover touches down at 0.6 m/s in Gale Crater, 2.4 km from its target.",
       "story_source": "Way et al. 2013, p. 12 and Table 1, p. 16",
       "caption": "The wheels touch Mars, gently, 2.4 km from the target. The new way of landing worked. But Earth doesn't know yet: the signal that the landing even started is still more than 6 minutes away.",
